@@ -144,7 +144,7 @@ flowchart LR
 
 ## Testing
 
-Every push runs the whole suite on GitHub Actions, against a fresh database:
+On pushes and pull requests to `main`, [GitHub Actions](.github/workflows/ci.yml) runs database and notification tests, checks the mobile app, and tests and builds the web dashboard. The database job starts a fresh local Supabase instance. Run the Maestro flows separately on an iPhone simulator.
 
 | Suite | What it checks | Size |
 |---|---|---|
@@ -155,11 +155,20 @@ Every push runs the whole suite on GitHub Actions, against a fresh database:
 | Notifications | Every alert translated correctly for Spanish speakers | Node tests |
 | Tap-through (Maestro) | Sign-in, tabs, check-in, Spanish, clocking in, on a simulator | 6 flows |
 
+After setup, run these checks from the repository root with local Supabase running. Each command keeps your shell in the root directory.
+
 ```bash
-cd backend && tests/run_all.sh                 # database tests (local Supabase)
-cd mobile && npm test                          # app tests
-cd web && npm test                             # dashboard tests
-cd mobile && scripts/e2e.sh                    # tap-through tests on the simulator
+(cd backend && tests/run_all.sh)
+(cd backend && node --test supabase/functions/_shared/*.test.ts)
+(cd mobile && npx tsc --noEmit && npm test -- --watchAll=false)
+(cd web && npm test && npm run build)
+```
+
+For Maestro, boot the iPhone simulator with the app installed. Use a dedicated test account and circle because the signed-in flows send a check-in and change shift status.
+
+```bash
+(cd mobile && scripts/e2e.sh signed-out)  # no account required
+(cd mobile && scripts/e2e.sh)             # all flows
 ```
 
 ## Getting started
