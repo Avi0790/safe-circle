@@ -319,6 +319,16 @@ export function MemberCard({
         )}
         {!isMe && (
           <Action
+            icon="🎯"
+            label={t('Find')}
+            onPress={() => {
+              onClose();
+              router.push(`/find/${member.id}`);
+            }}
+          />
+        )}
+        {!isMe && (
+          <Action
             icon="💬"
             label={t('Message')}
             onPress={() => {
@@ -440,7 +450,7 @@ const styles = themed(() => StyleSheet.create({
   chipText: { flexShrink: 1 },
   chipLabel: { fontSize: 13, fontWeight: '800', color: colors.textHeading },
   chipSub: { fontSize: 11.5, color: colors.text },
-  actions: { flexDirection: 'row', justifyContent: 'space-around' },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around', rowGap: spacing.md },
   action: { alignItems: 'center', gap: 6, minWidth: 60 },
   actionCircle: {
     width: 50,

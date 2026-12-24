@@ -57,6 +57,8 @@ export interface SosEvent {
   created_at: string;
   resolved_at: string | null;
   resolved_by: string | null;
+  // an optional 30-second recording (migration ...000082_sos_audio.sql)
+  audio_path?: string | null;
   profiles: { full_name: string } | null;
   sos_acknowledgements: { user_id: string; created_at: string; profiles: { full_name: string } | null }[];
 }

@@ -2,6 +2,7 @@ import { Alert } from 'react-native';
 import * as Location from 'expo-location';
 import { supabase } from '@/lib/supabase';
 import { t } from '@/lib/i18n';
+import { notifySosSent } from '@/lib/sosAudio';
 
 export type SendSosResult =
   | { ok: true }
@@ -32,6 +33,7 @@ export async function sendSos(message?: string): Promise<SendSosResult> {
   if (error) {
     return { ok: false, reason: 'insert-failed', message: error.message };
   }
+  notifySosSent(); // starts the optional recording (components/SosAudioRecorder.tsx)
   return { ok: true };
 }
 

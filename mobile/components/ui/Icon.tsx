@@ -12,7 +12,7 @@ export type IconName =
   | 'clock' | 'timer' | 'alert' | 'check' | 'close' | 'link' | 'share' | 'battery' | 'compass' | 'calendar'
   | 'megaphone' | 'bell' | 'eye' | 'signal' | 'medical' | 'person' | 'family' | 'site' | 'stop' | 'note'
   | 'phone' | 'help' | 'more' | 'satellite' | 'layers'
-  | 'lock' | 'shield' | 'sun' | 'globe' | 'download' | 'logout' | 'trash' | 'chevron' | 'plus' | 'qr' | 'home' | 'vibrate' | 'fall' | 'history' | 'search' | 'volume' | 'volumeOff' | 'target';
+  | 'lock' | 'shield' | 'sun' | 'globe' | 'download' | 'logout' | 'trash' | 'chevron' | 'plus' | 'qr' | 'home' | 'vibrate' | 'fall' | 'history' | 'search' | 'volume' | 'volumeOff' | 'target' | 'mic' | 'play' | 'pause' | 'navigate' | 'handset';
 
 const paths: Record<IconName, (c: ColorValue) => ReactElement> = {
   map: (c) => <Path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14" stroke={c} />,
@@ -215,6 +215,21 @@ const paths: Record<IconName, (c: ColorValue) => ReactElement> = {
       <Circle cx="12" cy="12" r="3" stroke={c} />
     </>
   ),
+  mic: (c) => (
+    <>
+      <Rect x="9" y="3" width="6" height="11" rx="3" stroke={c} />
+      <Path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke={c} />
+    </>
+  ),
+  play: (c) => <Path d="M8 5.5v13l10-6.5-10-6.5Z" stroke={c} />,
+  pause: (c) => <Path d="M8.5 5.5v13m7-13v13" stroke={c} />,
+  navigate: (c) => <Path d="M12 3 19 20l-7-3.5L5 20 12 3Z" stroke={c} />,
+  handset: (c) => (
+    <Path
+      d="M20.5 16.6v2.7a1.8 1.8 0 0 1-2 1.8 17.8 17.8 0 0 1-7.8-2.8 17.5 17.5 0 0 1-5.4-5.4 17.8 17.8 0 0 1-2.8-7.8A1.8 1.8 0 0 1 4.3 3.1H7a1.8 1.8 0 0 1 1.8 1.5c.1.9.4 1.7.7 2.5a1.8 1.8 0 0 1-.4 1.9L7.9 10.2a14.4 14.4 0 0 0 5.4 5.4l1.2-1.2a1.8 1.8 0 0 1 1.9-.4c.8.3 1.6.6 2.5.7a1.8 1.8 0 0 1 1.6 1.9Z"
+      stroke={c}
+    />
+  ),
 };
 
 export function Icon({ name, size = 22, color }: { name: IconName; size?: number; color?: ColorValue }) {
@@ -247,7 +262,7 @@ const fromEmoji: Record<string, IconName> = {
   '⋯': 'more', '🛰️': 'satellite', '🦺': 'work',
   '🔋': 'battery', '📞': 'phone', '📌': 'pin', '👤': 'person', '🔒': 'lock', '🔍': 'search', '🔊': 'volume',
   '🔉': 'volume', '🔇': 'volumeOff', '◎': 'target', '💥': 'alert', '➕': 'plus', '🆘': 'alert', '🛡️': 'shield',
-  '🏠': 'home', '🗑️': 'trash', '⛽': 'pin',
+  '🏠': 'home', '🗑️': 'trash', '⛽': 'pin', '🎯': 'navigate',
 };
 
 export function iconForEmoji(emoji: string | undefined): IconName | undefined {

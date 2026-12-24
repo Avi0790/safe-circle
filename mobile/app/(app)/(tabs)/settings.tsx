@@ -15,6 +15,8 @@ import { Avatar } from '@/components/Avatar';
 import { appColors } from '@/components/ui/AppUI';
 import { Icon } from '@/components/ui/Icon';
 import { select } from '@/lib/haptics';
+import { requestRecordingPermissionsAsync } from 'expo-audio';
+import { getSosAudioEnabled, setSosAudioEnabled } from '@/lib/sosAudio';
 import { ListBlock, ListRow, ListSection, SwitchRow } from '@/components/ui/List';
 import { Button } from '@/components/Button';
 import { InviteQr } from '@/components/InviteQr';
@@ -56,6 +58,25 @@ export default function SettingsTab() {
   const router = useRouter();
   const { session } = useAuth();
   const { enabled: shakeEnabled, setEnabled: setShakeEnabled, fallEnabled, setFallEnabled } = useShakeSettings();
+  // SOS evidence (lib/sosAudio.ts): off unless turned on here
+  const [sosAudio, setSosAudio] = useState(false);
+  const [sosAudioError, setSosAudioError] = useState<string | null>(null);
+  useEffect(() => {
+    getSosAudioEnabled().then(setSosAudio);
+  }, []);
+  async function handleToggleSosAudio(on: boolean) {
+    setSosAudioError(null);
+    if (on) {
+      // ask now, so the permission prompt never gets in the way of an SOS
+      const permission = await requestRecordingPermissionsAsync().catch(() => null);
+      if (!permission?.granted) {
+        setSosAudioError(t('Allow the microphone in Settings to record with SOS.'));
+        return;
+      }
+    }
+    setSosAudio(on);
+    await setSosAudioEnabled(on);
+  }
   const { enabled: lockEnabled, setEnabled: setLockEnabled } = useAppLock();
   const [lockError, setLockError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
@@ -634,7 +655,7 @@ export default function SettingsTab() {
           <ListRow icon="home" label={t('Curfew')} detail={t("Tell your circle if you're not home by a set time.")} onPress={() => router.push('/curfew')} />
         </ListSection>
 
-        <ListSection title={t('Safety')}>
+        <ListSection title={t('Safety')} footer={sosAudioError ? <ErrorText style={styles.errorFooter}>{sosAudioError}</ErrorText> : undefined}>
           <SwitchRow icon="vibrate" label={t('Shake for SOS')} detail={t('Shake hard a few times to start an SOS. It still asks first.')} value={shakeEnabled} onValueChange={setShakeEnabled} />
           <SwitchRow
             icon="fall"
@@ -643,6 +664,14 @@ export default function SettingsTab() {
             value={fallEnabled}
             onValueChange={setFallEnabled}
           />
+          <SwitchRow
+            icon="mic"
+            label={t('Record audio with SOS')}
+            detail={t('Records 30 seconds after you send an SOS. Only people who can see your SOS can play it, and it is deleted when you end the SOS.')}
+            value={sosAudio}
+            onValueChange={handleToggleSosAudio}
+          />
+          <ListRow icon="phone" label={t('Fake call')} detail={t('Get a realistic incoming call to leave an awkward situation.')} onPress={() => router.push('/fake-call')} />
           <ListRow icon="members" label={t('Backup contacts')} detail={t('People outside your circle to text in an emergency.')} onPress={() => router.push('/backup-contacts')} />
           <ListRow icon="medical" label={t('Medical card')} detail={t('Readable by your circle only during an SOS.')} onPress={() => router.push('/medical-card')} />
           <ListRow icon="link" label={t('Guest tracking link')} detail={t("A time-limited live link for someone without the app.")} onPress={() => router.push('/share-link')} />

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
@@ -9,6 +10,8 @@ import { colors, radius, spacing, themed, typography } from '@/lib/theme';
 import { t } from '@/lib/i18n';
 import { IconLabel } from '@/components/ui/IconLabel';
 import { localizeSosMessage } from '@/lib/sosMessages';
+import { Icon } from '@/components/ui/Icon';
+import { deleteSosAudio, getSosAudioStatus, onSosAudioStatus, sosAudioUrl, type SosAudioStatus } from '@/lib/sosAudio';
 
 export function SosBanner({ events, onChanged }: { events: SosEvent[]; onChanged: () => void }) {
   const { session } = useAuth();
@@ -19,10 +22,13 @@ export function SosBanner({ events, onChanged }: { events: SosEvent[]; onChanged
 
   async function handleResolve(id: number) {
     setResolvingId(id);
+    const event = events.find((e) => e.id === id);
     await supabase
       .from('sos_events')
       .update({ resolved_at: new Date().toISOString(), resolved_by: session?.user.id })
       .eq('id', id);
+    // your own recording goes when you end your SOS
+    if (event?.audio_path && event.user_id === session?.user.id) await deleteSosAudio(event.audio_path);
     setResolvingId(null);
     onChanged();
   }
@@ -71,6 +77,8 @@ export function SosBanner({ events, onChanged }: { events: SosEvent[]; onChanged
                 })}
               />
             )}
+            {isMine && <MyRecordingStatus />}
+            {event.audio_path ? <PlayRecording path={event.audio_path} /> : null}
             <View style={styles.footer}>
               <Text style={styles.time}>{timeAgo(event.created_at)}</Text>
               <View style={styles.buttonRow}>
@@ -114,6 +122,77 @@ export function SosBanner({ events, onChanged }: { events: SosEvent[]; onChanged
   );
 }
 
+// On your own SOS: what the optional recording is doing (lib/sosAudio.ts).
+function MyRecordingStatus() {
+  const [status, setStatus] = useState<SosAudioStatus>(getSosAudioStatus());
+  useEffect(() => onSosAudioStatus(setStatus), []);
+  if (status.state === 'idle' || status.state === 'attached') return null;
+  const text =
+    status.state === 'recording'
+      ? t('Recording audio for your circle · {s}s left', { s: status.secondsLeft })
+      : status.state === 'uploading'
+        ? t('Sending the recording…')
+        : t("Couldn't send the recording: {reason}", { reason: status.message });
+  return (
+    <View style={styles.recRow} accessibilityLiveRegion="polite">
+      {status.state === 'recording' && <View style={styles.recDot} />}
+      <Icon name="mic" size={16} color="#fff" />
+      <Text style={styles.acks}>{text}</Text>
+    </View>
+  );
+}
+
+// Anyone who can see the SOS can play its recording, streamed from a link
+// that works for ten minutes.
+function PlayRecording({ path }: { path: string }) {
+  const player = useRef<AudioPlayer | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [loading, setLoading] = useState(false);
+  useEffect(
+    () => () => {
+      player.current?.remove();
+      player.current = null;
+    },
+    [],
+  );
+  async function toggle() {
+    if (playing && player.current) {
+      player.current.pause();
+      setPlaying(false);
+      return;
+    }
+    if (!player.current) {
+      setLoading(true);
+      const url = await sosAudioUrl(path);
+      setLoading(false);
+      if (!url) {
+        Alert.alert(t("Couldn't play the recording"), t('Try again in a moment.'));
+        return;
+      }
+      player.current = createAudioPlayer(url);
+      player.current.addListener('playbackStatusUpdate', (st) => {
+        if (st.didJustFinish) {
+          setPlaying(false);
+          player.current?.seekTo(0);
+        }
+      });
+    }
+    player.current.play();
+    setPlaying(true);
+  }
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={playing ? t('Pause the SOS recording') : t('Play the SOS recording')}
+      onPress={toggle}
+      style={({ pressed }) => [styles.playButton, pressed && { opacity: 0.8 }]}
+    >
+      {loading ? <ActivityIndicator color="#fff" size="small" /> : <Icon name={playing ? 'pause' : 'play'} size={18} color="#fff" />}
+      <Text style={styles.buttonText}>{playing ? t('Pause recording') : t('Play recording')}</Text>
+    </Pressable>
+  );
+}
+
 const styles = themed(() => StyleSheet.create({
   container: { gap: spacing.xs, padding: spacing.sm },
   banner: {
@@ -133,6 +212,19 @@ const styles = themed(() => StyleSheet.create({
     gap: spacing.xs,
   },
   buttonRow: { flexDirection: 'row', gap: spacing.xs },
+  recRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  recDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff' },
+  playButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    backgroundColor: 'rgba(0,0,0,0.22)',
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 8,
+    marginTop: 2,
+  },
   time: { color: '#fff', fontSize: 12, opacity: 0.85 },
   button: {
     backgroundColor: 'rgba(255,255,255,0.2)',

@@ -14,6 +14,8 @@ import { CarPlayBridge } from '@/components/CarPlayBridge';
 import { FallCheck } from '@/components/FallCheck';
 import { LockScreenSync } from '@/components/LockScreenSync';
 import { NotificationRouter } from '@/components/NotificationRouter';
+import { SosAudioRecorder } from '@/components/SosAudioRecorder';
+import { FakeCallHost } from '@/components/FakeCallHost';
 import { OutboxSync } from '@/components/OutboxSync';
 import { RollCallPrompt } from '@/components/RollCallPrompt';
 import { ShiftReminderSync } from '@/components/ShiftReminderSync';
@@ -41,6 +43,8 @@ export default function AppLayout() {
               <RollCallPrompt />
               <WelcomeTour />
               <NotificationRouter />
+              <SosAudioRecorder />
+              <FakeCallHost />
             </MembersScope>
           </ShakeSettingsProvider>
         </CircleProvider>
@@ -84,6 +88,8 @@ function AppNavigator() {
             <Stack.Screen name="add-circle" options={{ headerShown: true }} />
             <Stack.Screen name="add-org" options={{ headerShown: true }} />
             <Stack.Screen name="walk" options={{ headerShown: true }} />
+            <Stack.Screen name="fake-call" options={{ headerShown: true }} />
+            <Stack.Screen name="find/[userId]" options={{ headerShown: true }} />
             <Stack.Screen name="safety-timer" options={{ headerShown: true }} />
             <Stack.Screen name="location-views" options={{ headerShown: true }} />
             <Stack.Screen name="history-retention" options={{ headerShown: true }} />

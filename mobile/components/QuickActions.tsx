@@ -16,7 +16,7 @@ export function QuickActions({ onRideRequested }: { onRideRequested: () => void 
   const [open, setOpen] = useState(false);
   const [requesting, setRequesting] = useState(false);
 
-  function go(path: '/walk' | '/drop-pin' | '/safety-timer' | '/text-for-help' | '/ai-help' | '/drive' | '/share-trip') {
+  function go(path: '/walk' | '/drop-pin' | '/safety-timer' | '/text-for-help' | '/ai-help' | '/drive' | '/share-trip' | '/fake-call') {
     setOpen(false);
     router.push(path);
   }
@@ -62,6 +62,7 @@ export function QuickActions({ onRideRequested }: { onRideRequested: () => void 
           <MenuRow label={t('🚌 Share a bus, train or flight')} onPress={() => go('/share-trip')} />
           <MenuRow label={t('🚶 Walk me home')} onPress={() => go('/walk')} />
           <MenuRow label={t('⏱️ Check on me')} onPress={() => go('/safety-timer')} />
+          <MenuRow label={t('📞 Fake call')} onPress={() => go('/fake-call')} />
           <MenuRow
             label={t('🚗 Need a ride')}
             onPress={confirmRide}
