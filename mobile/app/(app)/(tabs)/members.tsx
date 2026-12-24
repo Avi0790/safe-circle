@@ -138,7 +138,7 @@ export default function MembersTab() {
           />
         )}
         ListEmptyComponent={
-          !isLoading ? <Text style={[typography.body, styles.empty]}>{t('No one in this circle yet.')}</Text> : null
+          !isLoading ? <Text style={[typography.body, styles.empty]}>{t('No one in this circle yet.')}</Text> : undefined
         }
       />
     </SafeAreaView>

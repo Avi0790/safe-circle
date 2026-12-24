@@ -132,7 +132,7 @@ export default function ChatTab() {
               <Text style={[typography.caption, styles.emptyText]}>
                 {t('No messages yet — say hi to your circle.')}
               </Text>
-            ) : null
+            ) : undefined
           }
         />
 

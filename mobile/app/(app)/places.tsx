@@ -308,7 +308,7 @@ export default function PlacesScreen() {
           )
         }
         ListEmptyComponent={
-          !loading ? <Text style={typography.caption}>{t('No places yet.')}</Text> : null
+          !loading ? <Text style={typography.caption}>{t('No places yet.')}</Text> : undefined
         }
         ListFooterComponent={
           <>

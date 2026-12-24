@@ -190,7 +190,7 @@ export default function MemberHistoryScreen() {
           </View>
         )}
         ListEmptyComponent={
-          !isLoading ? <Text style={typography.body}>{t('No location history yet.')}</Text> : null
+          !isLoading ? <Text style={typography.body}>{t('No location history yet.')}</Text> : undefined
         }
       />
     </SafeAreaView>

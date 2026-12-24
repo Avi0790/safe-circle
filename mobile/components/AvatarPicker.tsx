@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dimensions, Pressable, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Dimensions, Pressable, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import Svg, { Ellipse } from 'react-native-svg';
 import { AvatarArt } from '@/components/AvatarArt';
 import {
@@ -31,7 +31,7 @@ export function AvatarPicker({
   bottomInset?: number;
 }) {
   const [draft, setDraft] = useState<VehiclePreference>(value);
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
   const index = Math.max(0, VEHICLE_STYLES.findIndex((s) => s.style === draft.style));
   const sidePad = (Dimensions.get('window').width - ITEM_W) / 2;
 

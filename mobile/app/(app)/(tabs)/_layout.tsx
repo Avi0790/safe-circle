@@ -1,4 +1,5 @@
-import { Tabs } from 'expo-router';
+import { Tabs, router, usePathname } from 'expo-router';
+import { useEffect, useRef } from 'react';
 import type { ColorValue } from 'react-native';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { useAccount } from '@/contexts/AccountContext';
@@ -26,12 +27,21 @@ export default function TabsLayout() {
 // *inside* the provider, not the component establishing it.
 function TabsWithChatBadge() {
   const { unreadCount } = useChatRead();
-  const { accountType, hasActiveOrg } = useAccount();
+  const { accountType, hasActiveOrg, isLoading } = useAccount();
+  const pathname = usePathname();
+  const openedFirstTab = useRef(false);
+
+  // Work-crew members open on the Work tab; everyone else on the map.
+  // (expo-router 58 dropped the initialRouteName prop: the launch URL
+  // picks the first screen, so switch once the account has loaded.)
+  useEffect(() => {
+    if (isLoading || openedFirstTab.current) return;
+    openedFirstTab.current = true;
+    if (accountType === 'industry' && hasActiveOrg && pathname === '/') router.navigate('/work');
+  }, [isLoading, accountType, hasActiveOrg, pathname]);
 
   return (
     <Tabs
-      // Work-crew members open on the Work tab; everyone else on the map.
-      initialRouteName={accountType === 'industry' && hasActiveOrg ? 'work' : 'index'}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.accent,

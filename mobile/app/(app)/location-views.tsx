@@ -59,7 +59,7 @@ export default function LocationViewsScreen() {
         ListEmptyComponent={
           !isLoading ? (
             <Text style={[typography.body, styles.empty]}>{t('No one has checked on you yet.')}</Text>
-          ) : null
+          ) : undefined
         }
       />
     </SafeAreaView>

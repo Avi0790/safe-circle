@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform } from 'react-native';
-import { AnimatedRegion, MarkerAnimated } from 'react-native-maps';
+import { AnimatedRegion, MarkerAnimated, type MapMarkerProps } from 'react-native-maps';
 import { TiltedAvatar } from '@/components/TiltedAvatar';
 import { avatarPose } from '@/lib/avatarPose';
 import { haversineMeters } from '@/lib/geo';
@@ -8,6 +8,10 @@ import { SNAP_METERS, unwrapTowards } from '@/lib/glide';
 import type { LatLng } from '@/lib/navigation';
 import type { VehicleColor, VehicleStyle } from '@/lib/vehiclePreference';
 import { t } from '@/lib/i18n';
+
+// react-native-maps types MarkerAnimated with the MapMarker class instead of
+// its props, which React Native 0.88's Animated types reject. Same component.
+const AnimatedMarker = MarkerAnimated as unknown as ComponentType<MapMarkerProps>;
 
 // You, on the navigation map, tilting and turning with it (lib/avatarPose.ts)
 // and gliding between GPS fixes instead of jumping (lib/glide.ts). The glide
@@ -84,7 +88,7 @@ export function VehicleMarker({
   }, [pose.rotate]);
 
   return (
-    <MarkerAnimated
+    <AnimatedMarker
       // On Google Maps the look is snapshotted (tracksViewChanges off for
       // smooth movement), so a new look needs a new marker.
       key={`${walking ? 'walk' : style}-${color}`}
@@ -98,7 +102,7 @@ export function VehicleMarker({
       onPress={onPress}
     >
       <TiltedAvatar style={style} color={color} walking={walking} rotate={pose.native ? 0 : angle} tilt={pose.tilt} />
-    </MarkerAnimated>
+    </AnimatedMarker>
   );
 }
 

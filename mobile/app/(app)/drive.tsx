@@ -1056,7 +1056,7 @@ export default function DriveScreen() {
               <Text style={typography.caption}>
                 {t('Search for a place above, then save it as Home or Work to find it here next time. Places saved in your circle also appear here.')}
               </Text>
-            ) : null
+            ) : undefined
           }
         />
         <Text style={styles.footnote}>
