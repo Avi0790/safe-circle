@@ -10,6 +10,7 @@ import { formatClockTime, formatTimeLeft } from '@/lib/format';
 import type { Walk } from '@/lib/types';
 import { colors, radius, spacing, themed } from '@/lib/theme';
 import { t } from '@/lib/i18n';
+import { IconLabel } from '@/components/ui/IconLabel';
 
 // Shows who is on a walk. Your own tap-through to the walk screen; other
 // people's are informational. A circle-mate's overdue walk is deliberately
@@ -55,8 +56,10 @@ export function WalkBanner({ walks, onChanged }: { walks: Walk[]; onChanged: () 
               accessibilityHint={isMine ? t('Opens the details') : undefined}
               onAccessibilityTap={isMine ? () => router.push('/walk') : undefined}
             >
-              <Text style={styles.title}>
-                {overdue
+              <IconLabel
+                style={styles.title}
+                size={18}
+                text={overdue
                   ? t('⏰ Your walk timer ran out')
                   : isMine
                     ? t('🚶 Walking to {place}', { place: walk.place_name })
@@ -64,7 +67,7 @@ export function WalkBanner({ walks, onChanged }: { walks: Walk[]; onChanged: () 
                         name: walk.profiles?.full_name ?? t('Someone'),
                         place: walk.place_name,
                       })}
-              </Text>
+              />
               <Text style={styles.detail}>
                 {overdue
                   ? t('Your circle was alerted. Tap "I\'m safe" if you\'re okay.')

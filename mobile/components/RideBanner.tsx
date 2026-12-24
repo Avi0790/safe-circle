@@ -7,6 +7,7 @@ import { timeAgo } from '@/lib/format';
 import type { RideRequest } from '@/lib/types';
 import { colors, radius, spacing } from '@/lib/theme';
 import { t } from '@/lib/i18n';
+import { IconLabel } from '@/components/ui/IconLabel';
 
 // Open requests older than this are dead (accept_ride refuses them too).
 const OPEN_TTL_MS = 30 * 60_000;
@@ -99,7 +100,7 @@ export function RideBanner({
         return (
           <View key={r.id} style={styles.banner}>
             <View style={styles.text}>
-              <Text style={styles.title}>{title}</Text>
+              <IconLabel style={styles.title} size={18} text={title} />
               {detail && <Text style={styles.detail}>{detail}</Text>}
             </View>
             {busy ? (

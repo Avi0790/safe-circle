@@ -8,6 +8,8 @@ import { announce } from '@/lib/announce';
 import { externalMapsUrl } from '@/lib/externalMaps';
 import { formatClockTime, getShareStatus, isLowBattery, isStale, isStatusActive, timeAgo } from '@/lib/format';
 import { t } from '@/lib/i18n';
+import { Icon, iconForEmoji } from '@/components/ui/Icon';
+import { tap } from '@/lib/haptics';
 import { supabase } from '@/lib/supabase';
 import { colors, isDark, radius, spacing, themed, useThemeVersion } from '@/lib/theme';
 import type { MemberWithLocation } from '@/lib/types';
@@ -264,7 +266,7 @@ export function MemberCard({
           {status && <Text style={styles.status} numberOfLines={1}>{status}</Text>}
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={t('Close')} onPress={onClose} hitSlop={12} style={styles.close}>
-          <Text style={styles.closeText}>✕</Text>
+          <Icon name="close" size={18} color={colors.muted} />
         </Pressable>
       </View>
 
@@ -277,8 +279,8 @@ export function MemberCard({
 
       {watches.map((w) => (
         <View key={w.id} style={styles.watch}>
-          <Text style={styles.watchText} numberOfLines={1}>
-            🔔{' '}
+          <Icon name="bell" size={16} color={colors.accent} />
+          <Text style={[styles.watchText, { flex: 1 }]} numberOfLines={1}>
             {w.kind === 'arrive'
               ? t("You'll be told when {name} gets to {place}", { name: firstName, place: w.label })
               : t("You'll be told when {name} leaves {place}", { name: firstName, place: w.label })}
@@ -346,7 +348,7 @@ export function MemberCard({
 function Chip({ icon, label, sub, warn }: { icon: string; label: string; sub: string; warn?: boolean }) {
   return (
     <View style={[styles.chip, warn && styles.chipWarn]}>
-      <Text allowFontScaling={false} style={styles.chipIcon}>{icon}</Text>
+      <Icon name={iconForEmoji(icon) ?? 'more'} size={18} color={warn ? colors.danger : colors.muted} />
       <View style={styles.chipText}>
         <Text style={[styles.chipLabel, warn && { color: colors.danger }]} numberOfLines={1}>{label}</Text>
         <Text style={styles.chipSub} numberOfLines={1}>{sub}</Text>
@@ -360,11 +362,14 @@ function Action({ icon, label, onPress, primary }: { icon: string; label: string
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPress={onPress}
-      style={({ pressed }) => [styles.action, pressed && { opacity: 0.7 }]}
+      onPress={() => {
+        tap();
+        onPress();
+      }}
+      style={({ pressed }) => [styles.action, pressed && { opacity: 0.7, transform: [{ scale: 0.95 }] }]}
     >
       <View style={[styles.actionCircle, primary && styles.actionCirclePrimary]}>
-        <Text allowFontScaling={false} style={styles.actionIcon}>{icon}</Text>
+        <Icon name={iconForEmoji(icon) ?? 'more'} size={22} color={primary ? '#fff' : colors.accent} />
       </View>
       <Text style={styles.actionLabel} numberOfLines={1}>{label}</Text>
     </Pressable>

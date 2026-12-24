@@ -10,6 +10,7 @@ import { answerRollCallOrQueue } from '@/lib/outbox';
 import { currentPosition, unansweredRollCalls, type RollCallAnswer, type RollCallSummary } from '@/lib/rollCall';
 import { supabase } from '@/lib/supabase';
 import { colors, radius, spacing, themed, useThemeVersion } from '@/lib/theme';
+import { Icon } from '@/components/ui/Icon';
 
 type Pending = RollCallSummary & { orgId: string };
 
@@ -82,7 +83,7 @@ export function RollCallPrompt() {
   return (
     <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={() => {}}>
       <View style={styles.page} accessibilityViewIsModal>
-        <Text allowFontScaling={false} style={styles.emoji}>📣</Text>
+        <Icon name="megaphone" size={56} color="#ffffff" />
         <Text accessibilityRole="header" style={styles.title}>{t('Roll call: are you safe?')}</Text>
         <Text style={styles.from}>
           {t('{name} at {org} is checking on everyone on shift · {ago}', {
@@ -100,7 +101,7 @@ export function RollCallPrompt() {
           disabled={busy !== null}
           style={({ pressed }) => [styles.big, styles.safe, pressed && styles.pressed]}
         >
-          <Text style={styles.bigText}>{busy === 'safe' ? t('Sending…') : `✅ ${t("I'm safe")}`}</Text>
+          <Text style={styles.bigText}>{busy === 'safe' ? t('Sending…') : t("I'm safe")}</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"

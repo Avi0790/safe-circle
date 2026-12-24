@@ -12,6 +12,7 @@ import { placeIcon } from '@/lib/places';
 import { colors, radius, spacing, themed, typography, useThemeVersion } from '@/lib/theme';
 import { phoneTimeZone } from '@/lib/timeZone';
 import { t } from '@/lib/i18n';
+import { Icon } from '@/components/ui/Icon';
 
 interface PlaceRow {
   id: string;
@@ -134,7 +135,7 @@ export default function CurfewScreen() {
                         <Text style={styles.rowText}>
                           {placeIcon(place.name)} {place.name}
                         </Text>
-                        {selected && <Text style={styles.check}>✓</Text>}
+                        {selected && <Icon name="check" size={20} color={colors.accent} />}
                       </Pressable>
                     );
                   })}

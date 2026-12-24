@@ -2,6 +2,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { TravelMode } from '@/lib/navigation';
 import type { VoiceMode } from '@/lib/voicePreference';
 import { t } from '@/lib/i18n';
+import { Icon } from '@/components/ui/Icon';
+import { IconLabel } from '@/components/ui/IconLabel';
 
 // The navigation overlay, laid out like Google Maps: the next turn in a big
 // green card at the top (and the one after it), round buttons down the right
@@ -89,10 +91,10 @@ export function DriveHud(p: DriveHudProps) {
         ) : null}
 
         <View style={styles.pills} pointerEvents="none">
-          {p.alert ? <Text style={[styles.pill, styles.pillAlert]}>{p.alert}</Text> : null}
-          {p.sharingWith ? <Text style={styles.pill}>👪 Sharing this trip with {p.sharingWith}</Text> : null}
-          {p.linkShared ? <Text style={styles.pill}>{t('🔗 Live ETA link on, until you arrive')}</Text> : null}
-          {p.stopTitle ? <Text style={styles.pill}>Via {p.stopTitle}</Text> : null}
+          {p.alert ? <HudPill text={p.alert} tone={styles.pillAlert} /> : null}
+          {p.sharingWith ? <HudPill text={`👪 ${t('Sharing this trip with {name}', { name: p.sharingWith })}`} /> : null}
+          {p.linkShared ? <HudPill text={t('🔗 Live ETA link on, until you arrive')} /> : null}
+          {p.stopTitle ? <HudPill text={t('Via {stop}', { stop: p.stopTitle })} /> : null}
           {p.notice ? <Text style={[styles.pill, styles.pillNotice]}>{p.notice}</Text> : null}
         </View>
       </View>
@@ -114,7 +116,7 @@ export function DriveHud(p: DriveHudProps) {
         )}
         {p.onSearch && (
           <Pressable style={styles.round} onPress={p.onSearch} accessibilityRole="button" accessibilityLabel={t('Add a stop')}>
-            <Text allowFontScaling={false} style={styles.roundIcon}>🔍</Text>
+            <Icon name="search" size={24} color="#ffffff" />
           </Pressable>
         )}
         <Pressable
@@ -123,7 +125,7 @@ export function DriveHud(p: DriveHudProps) {
           accessibilityRole="button"
           accessibilityLabel={p.muted ? t('Unmute voice') : t('Mute voice')}
         >
-          <Text allowFontScaling={false} style={styles.roundIcon}>{p.muted ? '🔇' : p.voiceMode === 'alerts' ? '🔉' : '🔊'}</Text>
+          <Icon name={p.muted ? 'volumeOff' : 'volume'} size={24} color={p.voiceMode === 'alerts' && !p.muted ? '#cbd5e1' : '#ffffff'} />
         </Pressable>
         {p.onOverview && (
           <Pressable
@@ -132,12 +134,12 @@ export function DriveHud(p: DriveHudProps) {
             accessibilityRole="button"
             accessibilityLabel={overview ? t('Re-center') : t('Route overview')}
           >
-            <Text allowFontScaling={false} style={styles.roundIcon}>{overview ? '◎' : '🗺️'}</Text>
+            <Icon name={overview ? 'target' : 'map'} size={24} color="#ffffff" />
           </Pressable>
         )}
         {p.onReport && (
           <Pressable style={styles.report} onPress={p.onReport} accessibilityRole="button" accessibilityLabel={t('Report an incident')}>
-            <Text allowFontScaling={false} style={styles.reportIcon}>⚠️</Text>
+            <Icon name="alert" size={22} color="#fbbf24" />
             <Text style={styles.reportText}>{t('Report')}</Text>
           </Pressable>
         )}
@@ -189,6 +191,17 @@ export function DriveHud(p: DriveHudProps) {
 const GREEN = '#0b6e4f';
 const DARK = '#111827';
 
+// A dark label over the map; a leading emoji in it becomes a line icon.
+function HudPill({ text, tone }: { text: string; tone?: object }) {
+  const flat = StyleSheet.flatten([styles.pill, tone]) as Record<string, unknown>;
+  const { color, fontSize, fontWeight, ...box } = flat;
+  return (
+    <View style={[box, styles.pillRow]}>
+      <IconLabel text={text} style={{ color, fontSize, fontWeight } as object} size={15} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   topWrap: { position: 'absolute', left: 10, right: 10 },
   card: {
@@ -235,6 +248,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
+  pillRow: { flexDirection: 'row', alignItems: 'center' },
   pillAlert: { backgroundColor: 'rgba(185,28,28,0.95)', fontSize: 15 },
   pillNotice: { backgroundColor: 'rgba(146,64,14,0.95)' },
   side: { position: 'absolute', right: 14, alignItems: 'flex-end', gap: 12 },

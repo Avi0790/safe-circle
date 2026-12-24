@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { colors, radius, spacing, themed, typography, useThemeVersion } from '@/lib/theme';
 import { ErrorText } from '@/components/ErrorText';
 import { t } from '@/lib/i18n';
+import { Icon } from '@/components/ui/Icon';
 
 interface RetentionOption {
   label: string;
@@ -78,7 +79,7 @@ export default function HistoryRetentionScreen() {
                   accessibilityState={{ selected }}
                 >
                   <Text style={styles.rowText}>{option.label}</Text>
-                  {selected && <Text style={styles.check}>✓</Text>}
+                  {selected && <Icon name="check" size={20} color={colors.accent} />}
                 </Pressable>
               );
             })}

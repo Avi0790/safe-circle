@@ -1,6 +1,7 @@
 import { Children, Fragment, isValidElement, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { select, tap } from '@/lib/haptics';
 import { colors, spacing, themed } from '@/lib/theme';
 
 // Grouped list in the style of a phone's own Settings app: a small header,
@@ -72,7 +73,10 @@ export function ListRow({ icon, label, detail, value, onPress, destructive, sele
   if (!onPress) return <View style={styles.row}>{body}</View>;
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        tap();
+        onPress();
+      }}
       disabled={disabled || busy}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
@@ -108,7 +112,15 @@ export function SwitchRow({
         busy ? (
           <ActivityIndicator />
         ) : (
-          <Switch accessibilityLabel={label} value={value} onValueChange={onValueChange} trackColor={{ true: colors.accentFill }} />
+          <Switch
+            accessibilityLabel={label}
+            value={value}
+            onValueChange={(next) => {
+              select();
+              onValueChange(next);
+            }}
+            trackColor={{ true: colors.accentFill }}
+          />
         )
       }
     />

@@ -693,7 +693,7 @@ describe('Drive screen: options while driving (audio, Share ETA, report, add a s
       let sawBanner = false;
       for (let i = 1; i < 330; i++) {
         await emit(route[i][0], route[i][1], 13, 10_000 + i * 1_000);
-        if (/💥 Crash reported .* ahead/.test(allText(r))) sawBanner = true;
+        if (/Crash reported .* ahead/.test(allText(r))) sawBanner = true;
       }
       expect(spoken().filter((s) => s === 'Crash reported ahead.')).toHaveLength(1);
       expect(spoken().filter((s) => s !== 'Crash reported ahead.')).toEqual([]); // no "In a quarter mile…"

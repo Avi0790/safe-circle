@@ -100,7 +100,7 @@ describe('Work tab: a worker', () => {
     const t = allText(r);
     expect(t).toContain('Acme Roofing');
     expect(t).toContain('You are a worker');
-    expect(t).toContain('⚪ Off shift');
+    expect(t).toContain('Off shift');
     expect(t).toContain('Nobody at work can see your location.');
     expect(t).toContain('Max Lead (manager)');
     expect(t).toContain('looked at your live location · 5m ago');
@@ -122,7 +122,7 @@ describe('Work tab: a worker', () => {
     expect(fake.rpcsOf('clock_in')).toEqual([{ p_org: 'o1', p_checkin_minutes: 60 }]);
     expect(mockReminders.schedule).toHaveBeenCalled();
     const t = allText(r);
-    expect(t).toContain('🟢 On shift');
+    expect(t).toContain('On shift');
     expect(t).toContain('Your admins and managers can see your location until you clock out.');
     expect(t).toMatch(/this shift ends by itself at/);
     alert.mockRestore();
@@ -147,7 +147,7 @@ describe('Work tab: a worker', () => {
     await tapAlertButton(alert, 'Clock in');
     expect(mockTracking.stop).toHaveBeenCalled();
     expect(allText(r)).toContain('Accept the disclosure first.');
-    expect(allText(r)).toContain('⚪ Off shift');
+    expect(allText(r)).toContain('Off shift');
     alert.mockRestore();
   });
 
@@ -160,7 +160,7 @@ describe('Work tab: a worker', () => {
     expect(fake.rpcsOf('clock_out')).toHaveLength(1);
     expect(mockReminders.cancel).toHaveBeenCalled();
     expect(mockTracking.stop).toHaveBeenCalled();
-    expect(allText(r)).toContain('⚪ Off shift');
+    expect(allText(r)).toContain('Off shift');
     alert.mockRestore();
   });
 

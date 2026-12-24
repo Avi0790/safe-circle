@@ -5,6 +5,7 @@ import { Button } from '@/components/Button';
 import { PRIVACY_LIMITS, PRIVACY_NOT_DONE, PRIVACY_SECTIONS } from '@/lib/privacyInfo';
 import { colors, radius, spacing, themed, typography, useThemeVersion } from '@/lib/theme';
 import { t } from '@/lib/i18n';
+import { IconLabel } from '@/components/ui/IconLabel';
 
 // A plain-language tour of what protects you and where the controls live.
 // Content lives in lib/privacyInfo.ts so it can be tested against the real
@@ -38,12 +39,12 @@ export default function PrivacyScreen() {
         ))}
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>{t("🚫 What we don't do")}</Text>
+          <Text style={styles.cardTitle}>{t("What we don't do")}</Text>
           <Text style={typography.body}>{PRIVACY_NOT_DONE}</Text>
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>{t('⚠️ Honest limits')}</Text>
+          <IconLabel style={styles.cardTitle} size={18} text={t('⚠️ Honest limits')} />
           {PRIVACY_LIMITS.map((limit) => (
             <Text key={limit} style={typography.body}>
               • {limit}

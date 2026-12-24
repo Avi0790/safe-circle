@@ -27,6 +27,7 @@ import { timeAgo } from '@/lib/format';
 import type { Message } from '@/lib/types';
 import { colors, spacing, themed, typography, useThemeVersion } from '@/lib/theme';
 import { t } from '@/lib/i18n';
+import { Icon } from '@/components/ui/Icon';
 
 // In-circle chat — Life360's most-used feature, and one the proposal never
 // scoped in: circles could share location and alerts but had no way to
@@ -147,7 +148,7 @@ export default function ChatTab() {
             {checkingIn ? (
               <ActivityIndicator size="small" color={colors.accent} />
             ) : (
-              <Text style={styles.checkInText}>📍</Text>
+              <Icon name="pin" size={20} color={colors.accent} />
             )}
           </Pressable>
           <TextInput

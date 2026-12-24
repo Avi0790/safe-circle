@@ -972,7 +972,7 @@ export default function DriveScreen() {
                 onPress={() => chooseMode(m)}
               >
                 <Text style={[styles.modeText, plan === m && styles.modeTextOn]}>
-                  {m === 'drive' ? '🚗 Drive' : m === 'walk' ? '🚶 Walk' : '🚌 Transit'}
+                  {m === 'drive' ? t('Drive') : m === 'walk' ? t('Walk') : t('Transit')}
                 </Text>
               </Pressable>
             ))}

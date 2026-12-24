@@ -11,6 +11,7 @@ import {
   type VehiclePreference,
 } from '@/lib/vehiclePreference';
 import { t } from '@/lib/i18n';
+import { Icon } from '@/components/ui/Icon';
 
 // "Choose driving avatar", laid out like Google Maps': swipe through the
 // avatars (the one in the middle stands on a glowing platform), pick a colour
@@ -58,7 +59,7 @@ export function AvatarPicker({
       <View style={styles.header}>
         <Text style={styles.title} accessibilityRole="header">{t('Choose driving avatar')}</Text>
         <Pressable style={styles.close} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Close')}>
-          <Text style={styles.closeText}>✕</Text>
+          <Icon name="close" size={20} color="#f4f4f5" />
         </Pressable>
       </View>
 

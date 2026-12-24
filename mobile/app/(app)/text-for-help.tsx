@@ -13,6 +13,7 @@ import { textForHelp } from '@/lib/textForHelp';
 import type { BackupContact } from '@/lib/types';
 import { colors, radius, spacing, themed, typography, useThemeVersion } from '@/lib/theme';
 import { t } from '@/lib/i18n';
+import { Icon } from '@/components/ui/Icon';
 
 // A fallback for when push notifications can't reach anyone — SOS, walks,
 // curfew, and every other alert in this app depend on this phone and
@@ -89,7 +90,7 @@ export default function TextForHelpScreen() {
                   accessibilityState={{ selected: isSelected }}
                 >
                   <Text style={styles.rowText}>{member.full_name}</Text>
-                  {isSelected && <Text style={styles.check}>✓</Text>}
+                  {isSelected && <Icon name="check" size={20} color={colors.accent} />}
                 </Pressable>
               );
             })
@@ -114,7 +115,7 @@ export default function TextForHelpScreen() {
                   accessibilityState={{ selected: isSelected }}
                 >
                   <Text style={styles.rowText}>{contact.name}</Text>
-                  {isSelected && <Text style={styles.check}>✓</Text>}
+                  {isSelected && <Icon name="check" size={20} color={colors.accent} />}
                 </Pressable>
               );
             })

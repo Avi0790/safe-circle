@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, ActivityIndicator, Alert, Animated, Easing, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { announce } from '@/lib/announce';
+import { success, thud, warning } from '@/lib/haptics';
 import { sendSos, offerTextForHelp } from '@/lib/sos';
 import { colors, spacing, themed } from '@/lib/theme';
 import { t } from '@/lib/i18n';
@@ -13,8 +14,28 @@ import { t } from '@/lib/i18n';
 export function SosButton({ onSent }: { onSent?: () => void }) {
   const router = useRouter();
   const [sending, setSending] = useState(false);
+  // a slow ring breathing out from the button, so it reads as live
+  // (still with Reduce Motion on)
+  const breath = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    let loop: Animated.CompositeAnimation | null = null;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((reduce) => {
+        if (reduce) return;
+        loop = Animated.loop(
+          Animated.sequence([
+            Animated.timing(breath, { toValue: 1, duration: 2200, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+            Animated.delay(600),
+          ]),
+        );
+        loop.start();
+      })
+      .catch(() => {});
+    return () => loop?.stop();
+  }, [breath]);
 
   function handlePress() {
+    thud();
     // "Call 911" rides along on the same confirm dialog the one-tap design
     // already required (see the comment above) — a genuine emergency
     // safety-app should offer real emergency services right here, and this
@@ -42,16 +63,29 @@ export function SosButton({ onSent }: { onSent?: () => void }) {
     const result = await sendSos();
     setSending(false);
     if (!result.ok) {
+      warning();
       offerTextForHelp(result.message, () => router.push('/text-for-help'));
       return;
     }
+    success();
     announce(t('SOS sent. Your circle has your location.'));
     onSent?.();
   }
 
   return (
+    <View style={styles.wrap} pointerEvents="box-none">
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.breath,
+        {
+          opacity: breath.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0] }),
+          transform: [{ scale: breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.5] }) }],
+        },
+      ]}
+    />
     <Pressable
-      style={styles.button}
+      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
       onPress={handlePress}
       disabled={sending}
       accessibilityRole="button"
@@ -63,14 +97,15 @@ export function SosButton({ onSent }: { onSent?: () => void }) {
           {t('SOS')}
         </Text>}
     </Pressable>
+    </View>
   );
 }
 
 const styles = themed(() => StyleSheet.create({
+  wrap: { position: 'absolute', bottom: spacing.lg, right: spacing.lg, width: 64, height: 64 },
+  breath: { position: 'absolute', width: 64, height: 64, borderRadius: 32, backgroundColor: colors.dangerFill },
+  pressed: { transform: [{ scale: 0.94 }] },
   button: {
-    position: 'absolute',
-    bottom: spacing.lg,
-    right: spacing.lg,
     width: 64,
     height: 64,
     borderRadius: 32,

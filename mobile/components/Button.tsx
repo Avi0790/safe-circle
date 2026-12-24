@@ -1,4 +1,6 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { useRef } from 'react';
+import { ActivityIndicator, Animated, Pressable, StyleSheet, Text } from 'react-native';
+import { tap } from '@/lib/haptics';
 import { colors, spacing, themed } from '@/lib/theme';
 
 interface ButtonProps {
@@ -13,9 +15,18 @@ interface ButtonProps {
 
 export function Button({ title, onPress, loading, disabled, variant = 'primary', accessibilityHint }: ButtonProps) {
   const isSecondary = variant === 'secondary';
+  // springs down a little under your finger and back up, with a light tick
+  const scale = useRef(new Animated.Value(1)).current;
+  const spring = (to: number) => Animated.spring(scale, { toValue: to, speed: 40, bounciness: to === 1 ? 8 : 0, useNativeDriver: true }).start();
   return (
+    <Animated.View style={{ transform: [{ scale }] }}>
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        tap();
+        onPress();
+      }}
+      onPressIn={() => spring(0.97)}
+      onPressOut={() => spring(1)}
       disabled={disabled || loading}
       accessibilityRole="button"
       accessibilityLabel={title}
@@ -34,6 +45,7 @@ export function Button({ title, onPress, loading, disabled, variant = 'primary',
         <Text style={isSecondary ? styles.secondaryText : styles.primaryText}>{title}</Text>
       )}
     </Pressable>
+    </Animated.View>
   );
 }
 
@@ -52,8 +64,7 @@ const styles = themed(() => StyleSheet.create({
     backgroundColor: colors.chip,
   },
   pressed: {
-    opacity: 0.9,
-    transform: [{ scale: 0.98 }],
+    opacity: 0.92,
   },
   disabled: {
     opacity: 0.5,

@@ -8,6 +8,7 @@ import {
   type MapModePreference,
 } from '@/lib/mapMode';
 import { t } from '@/lib/i18n';
+import { Icon } from '@/components/ui/Icon';
 
 // "Map Modes", laid out like Apple Maps': a picture of each mode, the chosen
 // one ringed in blue, and the switches that apply to it. Changes take effect
@@ -29,7 +30,7 @@ export function MapModesSheet({
       <View style={styles.header}>
         <Text style={styles.title} accessibilityRole="header">{t('Map Modes')}</Text>
         <Pressable style={styles.close} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Close')}>
-          <Text style={styles.closeText}>✕</Text>
+          <Icon name="close" size={20} color="#f4f4f5" />
         </Pressable>
       </View>
 

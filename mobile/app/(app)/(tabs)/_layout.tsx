@@ -7,6 +7,7 @@ import { useCircles } from '@/contexts/CircleContext';
 import { ChatReadProvider, useChatRead } from '@/contexts/ChatReadContext';
 import { colors, useThemeVersion } from '@/lib/theme';
 import { t } from '@/lib/i18n';
+import { tap } from '@/lib/haptics';
 
 function TabIcon({ name, color }: { name: IconName; color: ColorValue; focused: boolean }) {
   return <Icon name={name} size={24} color={color} />;
@@ -42,6 +43,7 @@ function TabsWithChatBadge() {
 
   return (
     <Tabs
+      screenListeners={{ tabPress: () => tap() }}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.accent,

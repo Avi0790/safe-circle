@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/Avatar';
 import { appColors } from '@/components/ui/AppUI';
 import { Icon } from '@/components/ui/Icon';
+import { select } from '@/lib/haptics';
 import { ListBlock, ListRow, ListSection, SwitchRow } from '@/components/ui/List';
 import { Button } from '@/components/Button';
 import { InviteQr } from '@/components/InviteQr';
@@ -589,7 +590,10 @@ export default function SettingsTab() {
                     accessibilityRole="button"
                     key={option.emoji}
                     style={[styles.chip, selected && styles.chipSelected]}
-                    onPress={() => handleSetStatus(option.emoji, option.label)}
+                    onPress={() => {
+                      select();
+                      handleSetStatus(option.emoji, option.label);
+                    }}
                     disabled={statusBusy}
                     accessibilityState={{ selected }}
                   >
@@ -613,7 +617,10 @@ export default function SettingsTab() {
                       accessibilityRole="button"
                       key={option.label}
                       style={[styles.chip, selected && styles.chipSelected]}
-                      onPress={() => setDurationMinutes(option.minutes)}
+                      onPress={() => {
+                        select();
+                        setDurationMinutes(option.minutes);
+                      }}
                       accessibilityState={{ selected }}
                     >
                       <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{t(option.label)}</Text>
@@ -795,6 +802,7 @@ export default function SettingsTab() {
                         style={[styles.segmentItem, selected && styles.segmentSelected]}
                         onPress={() => {
                           if (selected) return;
+                          select();
                           setAppearancePref(option.value);
                           setAppearance(option.value);
                           applyAppearancePref(option.value); // switches the whole app now
@@ -827,6 +835,7 @@ export default function SettingsTab() {
                         style={[styles.segmentItem, selected && styles.segmentSelected]}
                         onPress={() => {
                           if (selected) return;
+                          select();
                           setLanguagePref(option.value);
                           applyLanguagePref(option.value); // switches the whole app now
                         }}

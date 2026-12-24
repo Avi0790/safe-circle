@@ -38,6 +38,7 @@ import * as Location from 'expo-location';
 import { describeOrgAudit, shiftAutoEndsAt } from '@/lib/shift';
 import { supabase } from '@/lib/supabase';
 import { colors, isDark, themed, useThemeVersion } from '@/lib/theme';
+import { Icon } from '@/components/ui/Icon';
 
 // How often a lone worker wants to be asked "are you OK?" — and the people
 // who oversee them alerted if they don't answer (migration ...000053).
@@ -357,7 +358,7 @@ export default function WorkScreen() {
             <Text maxFontSizeMultiplier={1.5} style={ui.heroOrg} numberOfLines={2}>
               {org.name}
             </Text>
-            <Pill>{org.on_shift ? t('🟢 On shift') : t('⚪ Off shift')}</Pill>
+            <Pill>{org.on_shift ? t('On shift') : t('Off shift')}</Pill>
           </View>
           <Text style={ui.heroRole}>{youAre(org.role)}</Text>
 
@@ -411,7 +412,7 @@ export default function WorkScreen() {
         {org.on_shift && org.checkin_minutes != null && org.next_checkin_due && (
           <Card tone={overdue ? 'danger' : undefined}>
             <View style={ui.row}>
-              <Text allowFontScaling={false} style={styles.bigEmoji}>{overdue ? '⏰' : '✅'}</Text>
+              <Icon name={overdue ? 'clock' : 'check'} size={26} color={overdue ? colors.danger : colors.accent} />
               <View style={{ flex: 1 }}>
                 <Text style={[ui.rowTitle, overdue && { color: colors.danger }]}>
                   {overdue
@@ -445,7 +446,7 @@ export default function WorkScreen() {
           style={({ pressed }) => [ui.card, ui.row, pressed && { opacity: 0.8 }]}
         >
           <View style={styles.rowIcon}>
-            <Text allowFontScaling={false} style={styles.rowEmoji}>📅</Text>
+            <Icon name="calendar" size={20} color={colors.accent} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={ui.rowTitle}>{t('My schedule')}</Text>
@@ -455,7 +456,7 @@ export default function WorkScreen() {
                 : t('No shifts planned')}
             </Text>
           </View>
-          <Text style={styles.chevron}>›</Text>
+          <Icon name="chevron" size={18} color={colors.inputBorder} />
         </Pressable>
 
         <Pressable
@@ -465,10 +466,10 @@ export default function WorkScreen() {
           style={({ pressed }) => [ui.card, ui.row, pressed && { opacity: 0.8 }]}
         >
           <View style={styles.rowIcon}>
-            <Text allowFontScaling={false} style={styles.rowEmoji}>⚠️</Text>
+            <Icon name="alert" size={20} color={colors.accent} />
           </View>
           <Text style={[ui.rowTitle, { flex: 1 }]}>{t('Report a hazard or incident')}</Text>
-          <Text style={styles.chevron}>›</Text>
+          <Icon name="chevron" size={18} color={colors.inputBorder} />
         </Pressable>
 
         <Card>
@@ -712,7 +713,7 @@ export default function WorkScreen() {
           <Card>
             <View style={ui.row}>
               <View style={styles.rowIcon}>
-                <Text allowFontScaling={false} style={styles.rowEmoji}>📍</Text>
+                <Icon name="pin" size={20} color={colors.accent} />
               </View>
               <Text style={[ui.rowTitle, { flex: 1 }]}>{t('Job site reminders')}</Text>
               <Switch
@@ -742,10 +743,10 @@ export default function WorkScreen() {
           style={({ pressed }) => [ui.card, ui.row, pressed && { opacity: 0.8 }]}
         >
           <View style={styles.rowIcon}>
-            <Text allowFontScaling={false} style={styles.rowEmoji}>🔒</Text>
+            <Icon name="lock" size={20} color={colors.accent} />
           </View>
           <Text style={[ui.rowTitle, { flex: 1 }]}>{t('How your privacy works')}</Text>
-          <Text style={styles.chevron}>›</Text>
+          <Icon name="chevron" size={18} color={colors.inputBorder} />
         </Pressable>
       </ScrollView>
       {hasWorker && <SosButton onSent={refreshSos} />}

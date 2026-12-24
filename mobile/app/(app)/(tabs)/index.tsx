@@ -39,6 +39,7 @@ import type { LatestLocation, MapPin, MemberWithLocation } from '@/lib/types';
 import { colors, isDark, radius, spacing, themed, useThemeVersion } from '@/lib/theme';
 import { t } from '@/lib/i18n';
 import { Icon, splitLeadingEmoji } from '@/components/ui/Icon';
+import { tap } from '@/lib/haptics';
 
 const DEFAULT_REGION = {
   latitude: 37.7749,
@@ -110,6 +111,14 @@ export default function MapTab() {
   // Explore / Driving / Satellite / 3D Flyover (lib/mapMode.ts).
   const [mapMode, setMapModeState] = useState<MapModePreference>(DEFAULT_MAP_MODE);
   const [modesOpen, setModesOpen] = useState(false);
+  // 3D: tilt the camera so buildings stand up; tap again to look straight down
+  const [tilted, setTilted] = useState(false);
+  function toggleTilt() {
+    const next = !tilted;
+    tap();
+    setTilted(next);
+    mapRef.current?.animateCamera({ pitch: next ? 60 : 0, ...(next ? { zoom: 17 } : {}) }, { duration: 700 });
+  }
   // the person whose card is open (components/MemberCard.tsx)
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -295,7 +304,7 @@ export default function MapTab() {
       <View style={[styles.sosBannerWrap, { top: insets.top }]}>
         <View style={styles.circleCard}>
           <View style={styles.circleText}>
-            <Text style={styles.circleKicker}>{t('YOUR CIRCLE')}</Text>
+            <Text style={styles.circleKicker}>{t('Your circle')}</Text>
             <Text maxFontSizeMultiplier={1.3} style={styles.circleName} numberOfLines={1}>
               {selectedCircle?.name ?? 'Safe Circle'}
             </Text>
@@ -316,6 +325,15 @@ export default function MapTab() {
               <Icon name="members" size={22} color={colors.accent} />
             </Pressable>
           )}
+          <Pressable
+            accessibilityRole="switch"
+            accessibilityState={{ checked: tilted }}
+            style={[styles.mapTypeButton, tilted && styles.mapTypeButtonOn]}
+            onPress={toggleTilt}
+            accessibilityLabel={t('3D view')}
+          >
+            <Text style={[styles.tiltText, tilted && styles.tiltTextOn]}>3D</Text>
+          </Pressable>
           <Pressable accessibilityRole="button" style={styles.mapTypeButton} onPress={() => setModesOpen(true)} accessibilityLabel={t('Map modes')}>
             <Icon name={mapMode.mode === 'satellite' || mapMode.mode === 'flyover' ? 'satellite' : 'layers'} size={22} color={colors.accent} />
           </Pressable>
@@ -351,6 +369,7 @@ export default function MapTab() {
           style={styles.map}
           initialRegion={initialRegion}
           {...mapViewProps(mapMode, Platform.OS)}
+          pitchEnabled
           showsUserLocation
           showsMyLocationButton
           onUserLocationChange={onUserLocationChange}
@@ -464,7 +483,9 @@ const styles = themed(() => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  mapTypeButtonText: { fontSize: 22 },
+  mapTypeButtonOn: { backgroundColor: colors.accentFill },
+  tiltText: { fontSize: 15, fontWeight: '700', color: colors.accent, letterSpacing: -0.2 },
+  tiltTextOn: { color: '#fff' },
   sosBannerWrap: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 },
   locationBanner: {
     marginHorizontal: spacing.sm,

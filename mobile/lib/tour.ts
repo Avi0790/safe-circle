@@ -5,30 +5,32 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const SEEN_KEY = 'safecircle.tour.seen.v1';
 
+export type TourVisual = 'globe' | 'sos' | 'shift' | 'ghost';
+
 export interface TourPage {
-  emoji: string;
+  visual: TourVisual;
   title: string;
   body: string;
 }
 
 export const TOUR_PAGES: TourPage[] = [
   {
-    emoji: '🛡️',
+    visual: 'globe',
     title: 'Welcome to Safe Circle',
     body: 'Share where you are only with the people you choose, and only for as long as you choose.',
   },
   {
-    emoji: '🆘',
+    visual: 'sos',
     title: 'Help, fast',
     body: 'One tap on SOS alerts your circle with your location. "Walk me home" and "Check on me" send it for you if you don\'t arrive or check in.',
   },
   {
-    emoji: '👷',
+    visual: 'shift',
     title: 'At work, only on shift',
     body: 'Join your work crew and your managers see you only while you\'re clocked in. Every time one looks, you see it in your Work tab.',
   },
   {
-    emoji: '🔒',
+    visual: 'ghost',
     title: "You're in control",
     body: 'Hide from one person with ghost mode, choose how long history is kept, and download or delete everything from Settings.',
   },

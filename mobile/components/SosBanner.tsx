@@ -7,6 +7,7 @@ import { formatMedicalCard } from '@/lib/medicalCard';
 import type { SosEvent } from '@/lib/types';
 import { colors, radius, spacing, themed, typography } from '@/lib/theme';
 import { t } from '@/lib/i18n';
+import { IconLabel } from '@/components/ui/IconLabel';
 import { localizeSosMessage } from '@/lib/sosMessages';
 
 export function SosBanner({ events, onChanged }: { events: SosEvent[]; onChanged: () => void }) {
@@ -56,23 +57,26 @@ export function SosBanner({ events, onChanged }: { events: SosEvent[]; onChanged
         const iAcknowledged = acks.some((a) => a.user_id === session?.user.id);
         return (
           <View key={event.id} style={styles.banner}>
-            <Text style={styles.title}>
-              {isMine ? t('🆘 Your SOS is active') : t('🆘 {name} needs help', { name: event.profiles?.full_name ?? t('Someone') })}
-            </Text>
+            <IconLabel
+              style={styles.title}
+              size={20}
+              text={isMine ? t('🆘 Your SOS is active') : t('🆘 {name} needs help', { name: event.profiles?.full_name ?? t('Someone') })}
+            />
             {event.message && <Text style={styles.message}>"{localizeSosMessage(event.message)}"</Text>}
             {isMine && acks.length > 0 && (
-              <Text style={styles.acks}>
-                {t(acks.length === 1 ? '👀 {names} is on it' : '👀 {names} are on it', {
+              <IconLabel
+                style={styles.acks}
+                text={t(acks.length === 1 ? '👀 {names} is on it' : '👀 {names} are on it', {
                   names: acks.map((a) => a.profiles?.full_name ?? t('Someone')).join(', '),
                 })}
-              </Text>
+              />
             )}
             <View style={styles.footer}>
               <Text style={styles.time}>{timeAgo(event.created_at)}</Text>
               <View style={styles.buttonRow}>
                 {!isMine && (
                   <Pressable accessibilityRole="button" style={styles.button} onPress={() => handleMedical(event)}>
-                    <Text style={styles.buttonText}>{t('🩺 Medical')}</Text>
+                    <IconLabel style={styles.buttonText} size={16} text={t('🩺 Medical')} />
                   </Pressable>
                 )}
                 {!isMine && (
@@ -85,9 +89,7 @@ export function SosBanner({ events, onChanged }: { events: SosEvent[]; onChanged
                     {acknowledgingId === event.id ? (
                       <ActivityIndicator color="#fff" size="small" />
                     ) : (
-                      <Text style={styles.buttonText}>
-                        {iAcknowledged ? t("✓ You're on it") : t("I'm on my way")}
-                      </Text>
+                      <IconLabel style={styles.buttonText} size={16} text={iAcknowledged ? t("✓ You're on it") : t("I'm on my way")} />
                     )}
                   </Pressable>
                 )}

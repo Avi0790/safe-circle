@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { t } from '@/lib/i18n';
+import { IconLabel } from '@/components/ui/IconLabel';
 import { flushOutbox, pendingItems, subscribeOutbox } from '@/lib/outbox';
 import { colors, radius, spacing, themed, useThemeVersion } from '@/lib/theme';
 
@@ -34,9 +35,7 @@ export function OutboxBanner() {
       style={({ pressed }) => [styles.banner, pressed && { opacity: 0.85 }]}
     >
       <View style={{ flex: 1 }}>
-        <Text style={styles.title}>
-          {t(count === 1 ? '📶 1 waiting for signal' : '📶 {n} waiting for signal', { n: count })}
-        </Text>
+        <IconLabel style={styles.title} text={t(count === 1 ? '📶 1 waiting for signal' : '📶 {n} waiting for signal', { n: count })} />
         <Text style={styles.detail}>
           {trying ? t('Trying now…') : t("Saved on this phone. It's sent as soon as you're back online. Tap to try now.")}
         </Text>

@@ -15,6 +15,7 @@ import { ensureSharingFor } from '@/lib/sharingWindow';
 import { cancelWalkReminder, scheduleWalkReminder } from '@/lib/walkReminder';
 import { colors, radius, spacing, themed, typography, useThemeVersion } from '@/lib/theme';
 import { t } from '@/lib/i18n';
+import { Icon } from '@/components/ui/Icon';
 
 interface PlaceRow {
   id: string;
@@ -165,7 +166,7 @@ export default function WalkScreen() {
                       <Text style={styles.placeText}>
                         {placeIcon(place.name)} {place.name}
                       </Text>
-                      {selected && <Text style={styles.check}>✓</Text>}
+                      {selected && <Icon name="check" size={20} color={colors.accent} />}
                     </Pressable>
                   );
                 })

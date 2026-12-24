@@ -8,6 +8,8 @@ import { vehicleColorName, vehicleStyleName, type VehiclePreference } from '@/li
 import { AvatarArt } from '@/components/AvatarArt';
 import { ErrorText } from '@/components/ErrorText';
 import { t } from '@/lib/i18n';
+import { Icon } from '@/components/ui/Icon';
+import { IconLabel } from '@/components/ui/IconLabel';
 
 // The card that slides up over navigation, like Apple Maps': audio, Share
 // ETA, report an incident, add a stop, end the route. Everything is one or two
@@ -122,17 +124,17 @@ export function DrivePanel(p: DrivePanelProps) {
 
             {p.circleName && (
               <Pressable accessibilityRole="button" style={[styles.action, p.sharing && styles.actionOn]} onPress={p.onToggleShare}>
-                <Text style={styles.actionText}>{p.sharing ? `👪 Stop sharing ETA with ${p.circleName}` : `👪 Share ETA with ${p.circleName}`}</Text>
+                <IconLabel style={styles.actionText} color={colors.accent} size={20} text={p.sharing ? `👪 Stop sharing ETA with ${p.circleName}` : `👪 Share ETA with ${p.circleName}`} />
               </Pressable>
             )}
 
             {p.linkShared ? (
               <Pressable accessibilityRole="button" style={[styles.action, styles.actionOn]} onPress={p.onStopLink}>
-                <Text style={styles.actionText}>{t('🔗 Stop the live ETA link')}</Text>
+                <IconLabel style={styles.actionText} color={colors.accent} size={20} text={t('🔗 Stop the live ETA link')} />
               </Pressable>
             ) : (
               <Pressable accessibilityRole="button" style={styles.action} onPress={p.onShareAnyone}>
-                <Text style={styles.actionText}>{t('📤 Share ETA with anyone…')}</Text>
+                <IconLabel style={styles.actionText} color={colors.accent} size={20} text={t('📤 Share ETA with anyone…')} />
               </Pressable>
             )}
 
@@ -148,23 +150,23 @@ export function DrivePanel(p: DrivePanelProps) {
                     {vehicleStyleName(p.vehicle.style)} · {vehicleColorName(p.vehicle.color)}
                   </Text>
                 </View>
-                <Text style={styles.chevron}>›</Text>
+                <Icon name="chevron" size={18} color={colors.inputBorder} />
               </Pressable>
             )}
 
             {p.onOpenMapModes && (
               <Pressable style={styles.action} onPress={p.onOpenMapModes} accessibilityRole="button" accessibilityLabel={t('Map mode')}>
-                <Text style={styles.actionText}>{t('🗺️ Map mode ›')}</Text>
+                <IconLabel style={styles.actionText} color={colors.accent} size={20} text={t('🗺️ Map mode ›')} />
               </Pressable>
             )}
 
             {p.stopTitle ? (
               <Pressable accessibilityRole="button" style={styles.action} onPress={p.onRemoveStop}>
-                <Text style={styles.actionText}>✕ Remove stop: {p.stopTitle}</Text>
+                <IconLabel style={styles.actionText} color={colors.accent} size={20} text={`✕ Remove stop: ${p.stopTitle}`} />
               </Pressable>
             ) : (
               <Pressable accessibilityRole="button" style={styles.action} onPress={p.onAddStop}>
-                <Text style={styles.actionText}>{t('➕ Add a stop')}</Text>
+                <IconLabel style={styles.actionText} color={colors.accent} size={20} text={t('➕ Add a stop')} />
               </Pressable>
             )}
 
