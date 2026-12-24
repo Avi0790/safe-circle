@@ -11,7 +11,8 @@ export type IconName =
   | 'map' | 'work' | 'members' | 'chat' | 'settings' | 'pin' | 'car' | 'walk' | 'bus' | 'train' | 'plane'
   | 'clock' | 'timer' | 'alert' | 'check' | 'close' | 'link' | 'share' | 'battery' | 'compass' | 'calendar'
   | 'megaphone' | 'bell' | 'eye' | 'signal' | 'medical' | 'person' | 'family' | 'site' | 'stop' | 'note'
-  | 'phone' | 'help' | 'more' | 'satellite' | 'layers';
+  | 'phone' | 'help' | 'more' | 'satellite' | 'layers'
+  | 'lock' | 'shield' | 'sun' | 'globe' | 'download' | 'logout' | 'trash' | 'chevron' | 'plus' | 'qr' | 'home' | 'vibrate' | 'fall' | 'history';
 
 const paths: Record<IconName, (c: ColorValue) => ReactElement> = {
   map: (c) => <Path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14" stroke={c} />,
@@ -154,6 +155,52 @@ const paths: Record<IconName, (c: ColorValue) => ReactElement> = {
     </>
   ),
   layers: (c) => <Path d="m12 3.5 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5" stroke={c} />,
+  lock: (c) => (
+    <>
+      <Rect x="5" y="10.5" width="14" height="10" rx="2" stroke={c} />
+      <Path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2" stroke={c} />
+    </>
+  ),
+  shield: (c) => <Path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6l-7-3Zm-3 9 2 2 4-4" stroke={c} />,
+  sun: (c) => (
+    <>
+      <Circle cx="12" cy="12" r="4" stroke={c} />
+      <Path d="M12 2.5v2m0 15v2M2.5 12h2m15 0h2M5.3 5.3l1.4 1.4m10.6 10.6 1.4 1.4m0-13.4-1.4 1.4M6.7 17.3l-1.4 1.4" stroke={c} />
+    </>
+  ),
+  globe: (c) => (
+    <>
+      <Circle cx="12" cy="12" r="9" stroke={c} />
+      <Path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3Z" stroke={c} />
+    </>
+  ),
+  download: (c) => <Path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14" stroke={c} />,
+  logout: (c) => <Path d="M14 4.5H6.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5H14M10.5 12H20m-3.5-3.5L20 12l-3.5 3.5" stroke={c} />,
+  trash: (c) => <Path d="M4.5 7h15M10 7V4.5h4V7m-7.5 0 1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5l1-12.5M10 11v6m4-6v6" stroke={c} />,
+  chevron: (c) => <Path d="m9.5 6 6 6-6 6" stroke={c} />,
+  plus: (c) => <Path d="M12 5v14M5 12h14" stroke={c} />,
+  qr: (c) => (
+    <>
+      <Rect x="4" y="4" width="6" height="6" rx="1" stroke={c} />
+      <Rect x="14" y="4" width="6" height="6" rx="1" stroke={c} />
+      <Rect x="4" y="14" width="6" height="6" rx="1" stroke={c} />
+      <Path d="M14 14h2.5v2.5H14V14Zm3.5 3.5H20V20h-2.5v-2.5Z" stroke={c} />
+    </>
+  ),
+  home: (c) => <Path d="M4 11 12 4l8 7v8.5a1 1 0 0 1-1 1h-4.5V15h-5v5.5H5a1 1 0 0 1-1-1V11Z" stroke={c} />,
+  vibrate: (c) => (
+    <>
+      <Rect x="8" y="3.5" width="8" height="17" rx="2" stroke={c} />
+      <Path d="M4.5 8.5v7M2 10.5v3m17.5-5v7M22 10.5v3" stroke={c} />
+    </>
+  ),
+  fall: (c) => (
+    <>
+      <Circle cx="15.5" cy="5" r="2" stroke={c} />
+      <Path d="M14 9 9.5 12l3 3-2 5.5M9.5 12 5 11M14 9l3.5 4.5L21 13M3 21h18" stroke={c} />
+    </>
+  ),
+  history: (c) => <Path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5M12 8v4.5l3 2" stroke={c} />,
 };
 
 export function Icon({ name, size = 22, color }: { name: IconName; size?: number; color?: ColorValue }) {

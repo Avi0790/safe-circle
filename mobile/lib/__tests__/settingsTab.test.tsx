@@ -283,7 +283,10 @@ describe('Settings tab: circles', () => {
 
   it('switches the selected circle', async () => {
     const r = await render(<SettingsTab />);
-    expect(allText(r)).toContain('✓ Family');
+    const circle = (name: string) =>
+      r.root.findAll((n) => typeof n.props.onPress === 'function' && n.props.accessibilityState && text({ children: n.children }) === name)[0];
+    expect(circle('Family').props.accessibilityState).toEqual({ selected: true });
+    expect(circle('Roommates').props.accessibilityState).toEqual({ selected: false });
     await press(r, 'Roommates');
     expect(mockCircles.select).toHaveBeenCalledWith('c2');
   });
@@ -304,7 +307,7 @@ describe('Settings tab: circles', () => {
 describe('Settings tab: work', () => {
   it('any account can join or create an organization, keeping its circles', async () => {
     const r = await render(<SettingsTab />);
-    expect(allText(r)).toContain("Use this same account for work");
+    expect(allText(r)).toContain("Use this account for work too");
     await press(r, 'Join or create an organization');
     expect(mockPush).toHaveBeenCalledWith('/add-org');
   });

@@ -6,14 +6,15 @@ import {
   ScrollView,
   Share,
   StyleSheet,
-  Switch,
   Text,
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/Avatar';
-import { appColors, ui } from '@/components/ui/AppUI';
+import { appColors } from '@/components/ui/AppUI';
+import { Icon } from '@/components/ui/Icon';
+import { ListBlock, ListRow, ListSection, SwitchRow } from '@/components/ui/List';
 import { Button } from '@/components/Button';
 import { InviteQr } from '@/components/InviteQr';
 import { TextField } from '@/components/TextField';
@@ -26,7 +27,7 @@ import { pickAndUploadAvatar, removeAvatar } from '@/lib/avatarUpload';
 import { QUICK_STATUSES, STATUS_DURATION_MINUTES } from '@/lib/status';
 import { useShakeSettings } from '@/contexts/ShakeSettingsContext';
 import { useAppLock } from '@/contexts/AppLockContext';
-import { applyAppearancePref, colors, isDark, radius, spacing, themed, typography, useThemeVersion } from '@/lib/theme';
+import { applyAppearancePref, colors, radius, spacing, themed, typography, useThemeVersion } from '@/lib/theme';
 import {
   getShareUntil,
   isBackgroundTaskActive,
@@ -495,56 +496,91 @@ export default function SettingsTab() {
     setEditingName(false);
   }
 
+  const ownsACircle = circles.some((c) => c.created_by === session?.user.id);
+  const sharingDetail =
+    sharingEnabled && shareUntil
+      ? t('Sharing until {time}, then it stops on its own.', { time: formatClockTime(shareUntil.toISOString()) })
+      : sharingMode === 'foreground'
+        ? t('Sharing while the app is open. Background sharing needs a development build (not Expo Go) — see mobile/README.md.')
+        : sharingMode === 'background'
+          ? t('Runs in the background, even when the app is closed.')
+          : t('Choose how long to share, then switch it on.');
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
         <Text maxFontSizeMultiplier={1.3} style={styles.title} accessibilityRole="header">{t('Settings')}</Text>
 
-        <View style={styles.section}>
-          <View style={styles.photoRow}>
-            <Pressable accessibilityRole="button" onPress={handleChangePhoto} disabled={avatarBusy} accessibilityLabel={t('Change profile photo')}>
-              <View style={avatarBusy && styles.photoBusy}>
-                <Avatar
-                  id={session?.user.id ?? ''}
-                  name={fullName ?? session?.user.email ?? '?'}
-                  url={avatarUrl}
-                  size={72}
-                />
-              </View>
-              {avatarBusy && <ActivityIndicator style={StyleSheet.absoluteFill} />}
-            </Pressable>
-            <View style={styles.rowText}>
-              <Text style={styles.sectionLabel} accessibilityRole="header">{t('Profile photo')}</Text>
-              <Text style={typography.caption}>
-                {t('Shown on the map and in your circle instead of your initials.')}
-              </Text>
-              <View style={styles.circleRow}>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={handleChangePhoto}
-                  disabled={avatarBusy}
-                  hitSlop={8}
-                >
-                  <Text style={styles.renameLinkText}>{avatarUrl ? t('Change photo') : t('Choose photo')}</Text>
+        <View style={styles.profile}>
+          <Pressable accessibilityRole="button" onPress={handleChangePhoto} disabled={avatarBusy} accessibilityLabel={t('Change profile photo')}>
+            <View style={avatarBusy && styles.photoBusy}>
+              <Avatar id={session?.user.id ?? ''} name={fullName ?? session?.user.email ?? '?'} url={avatarUrl} size={64} />
+            </View>
+            {avatarBusy && <ActivityIndicator style={StyleSheet.absoluteFill} />}
+          </Pressable>
+          <View style={styles.profileText}>
+            <Text style={styles.profileName} numberOfLines={1}>{fullName ?? '…'}</Text>
+            <Text style={styles.profileEmail} numberOfLines={1}>{session?.user.email}</Text>
+            <View style={styles.links}>
+              <Pressable accessibilityRole="button" onPress={handleChangePhoto} disabled={avatarBusy} hitSlop={8}>
+                <Text style={styles.link}>{avatarUrl ? t('Change photo') : t('Choose photo')}</Text>
+              </Pressable>
+              {avatarUrl && (
+                <Pressable accessibilityRole="button" accessibilityLabel={t('Remove profile photo')} onPress={handleRemovePhoto} disabled={avatarBusy} hitSlop={8}>
+                  <Text style={styles.dangerLink}>{t('Remove')}</Text>
                 </Pressable>
-                {avatarUrl && (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t('Remove profile photo')}
-                    onPress={handleRemovePhoto} disabled={avatarBusy} hitSlop={8} style={styles.leaveLink}>
-                    <Text style={styles.leaveLinkText}>{t('Remove')}</Text>
-                  </Pressable>
-                )}
-              </View>
+              )}
             </View>
           </View>
-          {avatarError && <ErrorText style={styles.error}>{avatarError}</ErrorText>}
+        </View>
+        {avatarError && <ErrorText style={styles.error}>{avatarError}</ErrorText>}
 
-          <View style={styles.subsection}>
-            <Text style={styles.sectionLabel} accessibilityRole="header">{t('Quick status')}</Text>
-            <Text style={typography.caption}>
-              {t('Shown next to your name and pin for {n} hours, or until you clear it.', { n: STATUS_DURATION_MINUTES / 60 })}
-            </Text>
+        <ListSection
+          title={t('Profile')}
+          footer={t("Your phone number is only used for \"Text for help\" (Map tab) — a text-message fallback for when there's no internet for push. Never shown anywhere else.")}
+        >
+          {editingName ? (
+            <ListBlock>
+              <TextField label={t('Your name')} value={nameValue} onChangeText={setNameValue} autoCapitalize="words" />
+              {nameError && <ErrorText style={styles.error}>{nameError}</ErrorText>}
+              <View style={styles.buttonRow}>
+                <View style={styles.flex}><Button title={t('Save')} onPress={handleSaveName} loading={nameSaving} /></View>
+                <View style={styles.flex}><Button title={t('Cancel')} variant="secondary" onPress={() => setEditingName(false)} disabled={nameSaving} /></View>
+              </View>
+            </ListBlock>
+          ) : (
+            <ListRow
+              icon="person"
+              label={t('Name')}
+              value={fullName ?? '…'}
+              right={<Pressable accessibilityRole="button" accessibilityLabel={t('Edit your name')} onPress={startEditName} hitSlop={8}><Text style={styles.link}>{t('Edit')}</Text></Pressable>}
+            />
+          )}
+          <ListRow icon="note" label={t('Email')} value={session?.user.email ?? ''} />
+          {editingPhone ? (
+            <ListBlock>
+              <TextField label={t('Phone number')} value={phoneValue} onChangeText={setPhoneValue} keyboardType="phone-pad" placeholder="+1 555 123 4567" />
+              {phoneError && <ErrorText style={styles.error}>{phoneError}</ErrorText>}
+              <View style={styles.buttonRow}>
+                <View style={styles.flex}><Button title={t('Save')} onPress={handleSavePhone} loading={phoneSaving} /></View>
+                <View style={styles.flex}><Button title={t('Cancel')} variant="secondary" onPress={() => setEditingPhone(false)} disabled={phoneSaving} /></View>
+              </View>
+            </ListBlock>
+          ) : (
+            <ListRow
+              icon="phone"
+              label={t('Phone')}
+              value={phoneNumber ?? t('Not set')}
+              right={<Pressable accessibilityRole="button" accessibilityLabel={t('Edit your phone number')} onPress={startEditPhone} hitSlop={8}><Text style={styles.link}>{t('Edit')}</Text></Pressable>}
+            />
+          )}
+        </ListSection>
+
+        <ListSection
+          title={t('Status')}
+          footer={statusError ? <ErrorText style={styles.errorFooter}>{statusError}</ErrorText> : t('Shown next to your name and pin for {n} hours, or until you clear it.', { n: STATUS_DURATION_MINUTES / 60 })}
+        >
+          <ListBlock>
             <View style={styles.chipRow}>
               {QUICK_STATUSES.map((option) => {
                 const selected = statusEmoji === option.emoji;
@@ -557,532 +593,271 @@ export default function SettingsTab() {
                     disabled={statusBusy}
                     accessibilityState={{ selected }}
                   >
-                    <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                      {option.emoji} {t(option.label)}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            {statusError && <ErrorText style={styles.error}>{statusError}</ErrorText>}
-          </View>
-
-          <Text style={styles.sectionLabel} accessibilityRole="header">{t('Signed in as')}</Text>
-          <Text style={typography.body}>{session?.user.email}</Text>
-          {editingName ? (
-            <View style={styles.renameForm}>
-              <TextField
-                label={t('Your name')}
-                value={nameValue}
-                onChangeText={setNameValue}
-                autoCapitalize="words"
-              />
-              {nameError && <ErrorText style={styles.error}>{nameError}</ErrorText>}
-              <View style={styles.circleRow}>
-                <View style={styles.circleButton}>
-                  <Button title={t('Save')} onPress={handleSaveName} loading={nameSaving} />
-                </View>
-                <View style={styles.circleButton}>
-                  <Button
-                    title={t('Cancel')}
-                    variant="secondary"
-                    onPress={() => setEditingName(false)}
-                    disabled={nameSaving}
-                  />
-                </View>
-              </View>
-            </View>
-          ) : (
-            <View style={styles.row}>
-              <Text style={[typography.body, styles.rowText]}>{fullName ?? '…'}</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('Edit your name')} onPress={startEditName} hitSlop={8}>
-                <Text style={styles.renameLinkText}>{t('Edit')}</Text>
-              </Pressable>
-            </View>
-          )}
-
-          <Text style={styles.sectionLabel} accessibilityRole="header">{t('Phone number')}</Text>
-          <Text style={typography.caption}>
-            {t("Only used for \"Text for help\" (Map tab) — a text-message fallback for when there's no internet for push. Never shown anywhere else.")}
-          </Text>
-          {editingPhone ? (
-            <View style={styles.renameForm}>
-              <TextField
-                label={t('Phone number')}
-                value={phoneValue}
-                onChangeText={setPhoneValue}
-                keyboardType="phone-pad"
-                placeholder="+1 555 123 4567"
-              />
-              {phoneError && <ErrorText style={styles.error}>{phoneError}</ErrorText>}
-              <View style={styles.circleRow}>
-                <View style={styles.circleButton}>
-                  <Button title={t('Save')} onPress={handleSavePhone} loading={phoneSaving} />
-                </View>
-                <View style={styles.circleButton}>
-                  <Button
-                    title={t('Cancel')}
-                    variant="secondary"
-                    onPress={() => setEditingPhone(false)}
-                    disabled={phoneSaving}
-                  />
-                </View>
-              </View>
-            </View>
-          ) : (
-            <View style={styles.row}>
-              <Text style={[typography.body, styles.rowText]}>{phoneNumber ?? 'Not set'}</Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('Edit your phone number')}
-                onPress={startEditPhone}
-                hitSlop={8}
-              >
-                <Text style={styles.renameLinkText}>{t('Edit')}</Text>
-              </Pressable>
-            </View>
-          )}
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel} accessibilityRole="header">{t('Backup contacts')}</Text>
-          <Text style={typography.caption}>
-            {t('People outside your circle (a neighbor, a relative) to text in an emergency, in addition to your circle.')}
-          </Text>
-          <Button
-            title={t('Manage backup contacts')}
-            variant="secondary"
-            onPress={() => router.push('/backup-contacts')}
-          />
-        </View>
-
-        <View style={styles.section}>
-          <View style={styles.row}>
-            <View style={styles.rowText}>
-              <Text style={styles.sectionLabel} accessibilityRole="header">{t('Share my location')}</Text>
-              <Text style={typography.caption}>
-                {sharingEnabled && shareUntil
-                  ? t('Sharing until {time}, then it stops on its own.', { time: formatClockTime(shareUntil.toISOString()) })
-                  : sharingMode === 'foreground'
-                    ? t('Sharing while the app is open. Background sharing needs a development build (not Expo Go) — see mobile/README.md.')
-                    : sharingMode === 'background'
-                      ? t('Runs in the background, even when the app is closed.')
-                      : t('Choose how long to share, then switch it on.')}
-              </Text>
-            </View>
-            {sharingBusy ? (
-              <ActivityIndicator />
-            ) : (
-              <Switch
-                accessibilityLabel={t('Share my location')}
-                value={sharingEnabled}
-                onValueChange={handleToggleSharing}
-                trackColor={{ true: colors.accent }}
-              />
-            )}
-          </View>
-          {!sharingEnabled && (
-            <View style={styles.chipRow}>
-              {SHARE_DURATIONS.map((option) => {
-                const selected = option.minutes === durationMinutes;
-                return (
-                  <Pressable
-                    accessibilityRole="button"
-                    key={option.label}
-                    style={[styles.chip, selected && styles.chipSelected]}
-                    onPress={() => setDurationMinutes(option.minutes)}
-                    accessibilityState={{ selected }}
-                  >
-                    <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                      {t(option.label)}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          )}
-          {sharingError && <ErrorText style={styles.error}>{sharingError}</ErrorText>}
-        </View>
-
-        <View style={styles.section}>
-          <View style={styles.row}>
-            <View style={styles.rowText}>
-              <Text style={styles.sectionLabel} accessibilityRole="header">{t('Push notifications')}</Text>
-              <Text style={typography.caption}>
-                {t('Get notified when someone in your circle arrives at or leaves a place, or sends an SOS.')}
-              </Text>
-            </View>
-            {pushChecking || pushBusy ? (
-              <ActivityIndicator />
-            ) : (
-              <Switch
-                accessibilityLabel={t('Push notifications')}
-                value={pushEnabled}
-                onValueChange={handleTogglePush}
-                trackColor={{ true: colors.accent }}
-              />
-            )}
-          </View>
-          {pushStatus && <ErrorText style={styles.error}>{pushStatus}</ErrorText>}
-        </View>
-
-        <View style={styles.section}>
-          <View style={styles.row}>
-            <View style={styles.rowText}>
-              <Text style={styles.sectionLabel} accessibilityRole="header">{t('Nearby alerts')}</Text>
-              <Text style={typography.caption}>
-                {t("Get a notification when someone in your circle comes near you — about 500 m on foot, and farther out when you're driving so the warning comes early. Handy on the road, so you don't have to look at the map. Needs push notifications on.")}
-              </Text>
-            </View>
-            {nearbyChecking ? (
-              <ActivityIndicator />
-            ) : (
-              <Switch
-                accessibilityLabel={t('Nearby alerts')}
-                value={nearbyAlerts}
-                onValueChange={handleToggleNearby}
-                trackColor={{ true: colors.accent }}
-              />
-            )}
-          </View>
-          {nearbyError && <ErrorText style={styles.error}>{nearbyError}</ErrorText>}
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel} accessibilityRole="header">{t('Places')}</Text>
-          <Text style={typography.caption}>
-            {t('Get alerted when someone arrives at or leaves somewhere, like home or school.')}
-          </Text>
-          <Button
-            title={t('Manage places')}
-            variant="secondary"
-            onPress={() => router.push('/places')}
-          />
-        </View>
-
-        <View style={styles.section}>
-          <View style={styles.row}>
-            <View style={styles.rowText}>
-              <Text style={styles.sectionLabel} accessibilityRole="header">{t('Shake for SOS')}</Text>
-              <Text style={typography.caption}>
-                {t('Shake your phone hard a few times to trigger the SOS alert — still asks you to confirm first. Handy if your phone is in a pocket or bag.')}
-              </Text>
-            </View>
-            <Switch accessibilityLabel={t('Shake for SOS')} value={shakeEnabled} onValueChange={setShakeEnabled} trackColor={{ true: colors.accent }} />
-          </View>
-        </View>
-
-        <View style={styles.section}>
-          <View style={styles.row}>
-            <View style={styles.rowText}>
-              <Text style={styles.sectionLabel} accessibilityRole="header">{t('Fall detection')}</Text>
-              <Text style={typography.caption}>
-                {t("If your phone feels a hard fall or crash and then stays still, it asks \"Are you OK?\" for 30 seconds, vibrating. No answer sends an SOS with your location, to your circle and, on shift, to your managers. Works while Safe Circle is open.")}
-              </Text>
-            </View>
-            <Switch accessibilityLabel={t('Fall detection')} value={fallEnabled} onValueChange={setFallEnabled} trackColor={{ true: colors.accent }} />
-          </View>
-        </View>
-
-        {canChooseAppearance && (
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel} accessibilityRole="header">{t('Appearance')}</Text>
-            <Text style={typography.caption}>
-              {t("Match your iPhone's light or dark setting, or always use one.")}
-            </Text>
-            <View style={styles.chipRow}>
-              {APPEARANCE_OPTIONS.map((option) => {
-                const selected = appearance === option.value;
-                return (
-                  <Pressable
-                    key={option.value}
-                    style={[styles.chip, selected && styles.chipSelected]}
-                    onPress={() => {
-                      if (selected) return;
-                      setAppearancePref(option.value);
-                      setAppearance(option.value);
-                      applyAppearancePref(option.value); // switches the whole app now
-                    }}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected }}
-                  >
                     <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{t(option.label)}</Text>
                   </Pressable>
                 );
               })}
             </View>
-          </View>
-        )}
+          </ListBlock>
+        </ListSection>
 
-        {canChooseLanguage && (
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel} accessibilityRole="header">
-              {t('Language')}
-            </Text>
-            <Text style={typography.caption}>{t("Follow your phone's language, or always use one.")}</Text>
-            <View style={styles.chipRow}>
-              {LANGUAGE_OPTIONS.map((option) => {
-                const selected = languagePref === option.value;
-                return (
+        <ListSection title={t('Location')} footer={sharingError ? <ErrorText style={styles.errorFooter}>{sharingError}</ErrorText> : undefined}>
+          <SwitchRow icon="pin" label={t('Share my location')} detail={sharingDetail} value={sharingEnabled} onValueChange={handleToggleSharing} busy={sharingBusy} />
+          {!sharingEnabled && (
+            <ListBlock>
+              <View style={styles.chipRow}>
+                {SHARE_DURATIONS.map((option) => {
+                  const selected = option.minutes === durationMinutes;
+                  return (
+                    <Pressable
+                      accessibilityRole="button"
+                      key={option.label}
+                      style={[styles.chip, selected && styles.chipSelected]}
+                      onPress={() => setDurationMinutes(option.minutes)}
+                      accessibilityState={{ selected }}
+                    >
+                      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{t(option.label)}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </ListBlock>
+          )}
+          <ListRow icon="pin" label={t('Places')} detail={t('Alerts when someone arrives at or leaves home, school or work.')} onPress={() => router.push('/places')} />
+          <ListRow icon="home" label={t('Curfew')} detail={t("Tell your circle if you're not home by a set time.")} onPress={() => router.push('/curfew')} />
+        </ListSection>
+
+        <ListSection title={t('Safety')}>
+          <SwitchRow icon="vibrate" label={t('Shake for SOS')} detail={t('Shake hard a few times to start an SOS. It still asks first.')} value={shakeEnabled} onValueChange={setShakeEnabled} />
+          <SwitchRow
+            icon="fall"
+            label={t('Fall detection')}
+            detail={t("After a hard fall, asks \"Are you OK?\" for 30 seconds. No answer sends an SOS with your location. Works while Safe Circle is open.")}
+            value={fallEnabled}
+            onValueChange={setFallEnabled}
+          />
+          <ListRow icon="members" label={t('Backup contacts')} detail={t('People outside your circle to text in an emergency.')} onPress={() => router.push('/backup-contacts')} />
+          <ListRow icon="medical" label={t('Medical card')} detail={t('Readable by your circle only during an SOS.')} onPress={() => router.push('/medical-card')} />
+          <ListRow icon="link" label={t('Guest tracking link')} detail={t("A time-limited live link for someone without the app.")} onPress={() => router.push('/share-link')} />
+        </ListSection>
+
+        <ListSection title={t('Notifications')} footer={pushStatus || nearbyError ? <ErrorText style={styles.errorFooter}>{pushStatus ?? nearbyError}</ErrorText> : undefined}>
+          <SwitchRow
+            icon="bell"
+            label={t('Push notifications')}
+            detail={t('Arrivals, departures and SOS alerts from your circle.')}
+            value={pushEnabled}
+            onValueChange={handleTogglePush}
+            busy={pushChecking || pushBusy}
+          />
+          <SwitchRow
+            icon="signal"
+            label={t('Nearby alerts')}
+            detail={t("When someone in your circle is close by: about 500 m on foot, farther when you're driving. Needs push notifications.")}
+            value={nearbyAlerts}
+            onValueChange={handleToggleNearby}
+            busy={nearbyChecking}
+          />
+        </ListSection>
+
+        <ListSection
+          title={t('Circles')}
+          footer={circles.length === 0 ? t("You're not in a circle yet. Create or join one to share your location with family or friends.") : t('Tap a circle to switch to it. You stay in every circle you join.')}
+        >
+          {circles.map((circle) =>
+            renamingCircleId === circle.id ? (
+              <ListBlock key={circle.id}>
+                <TextField label={t('Circle name')} value={renameValue} onChangeText={setRenameValue} autoCapitalize="words" />
+                {renameError && <ErrorText style={styles.error}>{renameError}</ErrorText>}
+                <View style={styles.buttonRow}>
+                  <View style={styles.flex}><Button title={t('Save')} onPress={handleSaveRename} loading={renameSaving} /></View>
+                  <View style={styles.flex}><Button title={t('Cancel')} variant="secondary" onPress={() => setRenamingCircleId(null)} disabled={renameSaving} /></View>
+                </View>
+              </ListBlock>
+            ) : (
+              <View key={circle.id} style={styles.circleRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: circle.id === selectedCircle?.id }}
+                  onPress={() => setSelectedCircleId(circle.id)}
+                  style={styles.circleName}
+                >
+                  <Icon name="family" size={21} color={colors.muted} />
+                  <Text style={styles.circleNameText} numberOfLines={1}>{circle.name}</Text>
+                  {circle.id === selectedCircle?.id && <Icon name="check" size={20} color={colors.accent} />}
+                </Pressable>
+                {circle.created_by === session?.user.id ? (
+                  <>
+                    <Pressable accessibilityRole="button" accessibilityLabel={`Rename ${circle.name}`} onPress={() => startRenameCircle(circle)} hitSlop={8}>
+                      <Text style={styles.link}>{t('Rename')}</Text>
+                    </Pressable>
+                    {/* Creators delete instead of leave — leaving your own
+                        circle would orphan it, see handleDeleteCircle. */}
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Delete ${circle.name}`}
+                      onPress={() => confirmDeleteCircle(circle)}
+                      disabled={deletingCircleId === circle.id}
+                      hitSlop={8}
+                    >
+                      {deletingCircleId === circle.id ? <ActivityIndicator size="small" color={colors.danger} /> : <Text style={styles.dangerLink}>{t('Delete')}</Text>}
+                    </Pressable>
+                  </>
+                ) : (
                   <Pressable
-                    key={option.value}
-                    style={[styles.chip, selected && styles.chipSelected]}
-                    onPress={() => {
-                      if (selected) return;
-                      setLanguagePref(option.value);
-                      applyLanguagePref(option.value); // switches the whole app now
-                    }}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected }}
-                    // read the language's own name in that language
-                    accessibilityLanguage={option.value === 'es' ? 'es' : option.value === 'en' ? 'en' : undefined}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Leave ${circle.name}`}
+                    onPress={() => confirmLeaveCircle(circle)}
+                    disabled={leavingCircleId === circle.id}
+                    hitSlop={8}
                   >
-                    <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                      {option.value === 'system' ? t(option.label) : option.label}
-                    </Text>
+                    {leavingCircleId === circle.id ? <ActivityIndicator size="small" color={colors.danger} /> : <Text style={styles.dangerLink}>{t('Leave')}</Text>}
                   </Pressable>
-                );
-              })}
-            </View>
-          </View>
+                )}
+              </View>
+            ),
+          )}
+          <ListRow icon="plus" label={circles.length === 0 ? t('Create or join a circle') : t('Add another circle')} onPress={() => router.push('/add-circle')} />
+          {ownsACircle && (
+            <ListRow icon="shield" label={t('Join approvals')} detail={t("Approve new members before they join circles you created.")} onPress={() => router.push('/join-requests')} />
+          )}
+        </ListSection>
+
+        {selectedCircle && (
+          <ListSection
+            title={t('Invite someone to {circle}', { circle: selectedCircle.name })}
+            footer={error ? <ErrorText style={styles.errorFooter}>{t(error)}</ErrorText> : t('Creating a new code cancels the old one.')}
+          >
+            <ListBlock>
+              {inviteCode && (
+                <View style={styles.invite}>
+                  <InviteQr code={inviteCode} />
+                  <Text selectable style={styles.code}>{inviteCode}</Text>
+                </View>
+              )}
+              <Button title={t('Get invite code')} onPress={handleGetInviteCode} loading={loading} />
+              {inviteCode && <Button title={t('Share invite')} variant="secondary" onPress={handleShareInvite} />}
+            </ListBlock>
+          </ListSection>
         )}
-
-        <View style={styles.section}>
-          <View style={styles.row}>
-            <View style={styles.rowText}>
-              <Text style={styles.sectionLabel} accessibilityRole="header">{t('Lock the app')}</Text>
-              <Text style={typography.caption}>
-                {t("Ask for Face ID, your fingerprint or your passcode to open Safe Circle, so a borrowed phone can't be used to look at your family's locations.")}
-              </Text>
-            </View>
-            <Switch accessibilityLabel={t('Lock the app')} value={lockEnabled} onValueChange={handleToggleLock} trackColor={{ true: colors.accent }} />
-          </View>
-          {lockError && <ErrorText style={styles.error}>{lockError}</ErrorText>}
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel} accessibilityRole="header">{t('Privacy')}</Text>
-          <Text style={typography.caption}>
-            {t("See who's checked on your location, choose how long your location history is kept, and hide your location from specific people if you'd rather not share with everyone.")}
-          </Text>
-          <Button
-            title={t('How your privacy works')}
-            variant="secondary"
-            onPress={() => router.push('/privacy')}
-          />
-          <Button
-            title={t("Who's checked on me")}
-            variant="secondary"
-            onPress={() => router.push('/location-views')}
-          />
-          <Button
-            title={t('Location history')}
-            variant="secondary"
-            onPress={() => router.push('/history-retention')}
-          />
-          <Button title={t('Ghost mode')} variant="secondary" onPress={() => router.push('/ghost-mode')} />
-          <Button title={t('Privacy policy')} variant="secondary" onPress={() => router.push('/privacy-policy')} />
-          <Button title={t('Show the welcome tour')} variant="secondary" onPress={showTourAgain} />
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel} accessibilityRole="header">{t('Emergency & guests')}</Text>
-          <Text style={typography.caption}>
-            {t("A medical card your circle can read only during an active SOS, and time-limited live links for people who don't have the app.")}
-          </Text>
-          <Button title={t('Medical card')} variant="secondary" onPress={() => router.push('/medical-card')} />
-          <Button title={t('Guest tracking link')} variant="secondary" onPress={() => router.push('/share-link')} />
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel} accessibilityRole="header">{t('Curfew')}</Text>
-          <Text style={typography.caption}>
-            {t("Alert your circle automatically if you're not home by a set time.")}
-          </Text>
-          <Button title={t('Set curfew')} variant="secondary" onPress={() => router.push('/curfew')} />
-        </View>
-
-        {circles.some((c) => c.created_by === session?.user.id) && (
-          <View style={styles.subsection}>
-            <Text style={styles.sectionLabel} accessibilityRole="header">{t('Join approvals')}</Text>
-            <Text style={typography.caption}>
-              {t("Require your OK before anyone new joins a circle you created, and review who's waiting.")}
-            </Text>
-            <Button
-              title={t('Manage join approvals')}
-              variant="secondary"
-              onPress={() => router.push('/join-requests')}
-            />
-          </View>
-        )}
-
-        {/* Individuals and work-crew members can be in the app with no
-            circle at all (see canEnterApp in lib/accountType.ts), so this
-            section covers both "your first circle" and "another one". */}
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel} accessibilityRole="header">{circles.length === 0 ? t('Circles') : t('More circles')}</Text>
-          <Text style={typography.caption}>
-            {circles.length === 0
-              ? t("You're not in a circle yet. Create or join one to share your location with family or friends.")
-              : t("You're not limited to one — create or join another circle for a different group of people (a separate friend group, a study group, ...). You'll stay in every circle you're already part of.")}
-          </Text>
-          <Button
-            title={circles.length === 0 ? t('Create or join a circle') : t('Add another circle')}
-            variant="secondary"
-            onPress={() => router.push('/add-circle')}
-          />
-        </View>
 
         {/* One account for family and work: whatever was picked at signup,
             anyone can join an organization here (app/(app)/add-org.tsx). */}
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel} accessibilityRole="header">{t('Work')}</Text>
-          <Text style={typography.caption}>
-            {pendingInvite
+        <ListSection
+          title={t('Work')}
+          footer={
+            pendingInvite
               ? t('You started joining {org}. See what they can see before you decide.', { org: pendingInvite.name })
               : workOrgs.length === 0
-                ? t("Use this same account for work: join your workplace with a code, or create an organization for your crew. Your circles stay as they are, and your workplace sees you only while you're clocked in.")
-                : t("You're in {orgs}. Clock in and out from the Work tab.", { orgs: workOrgs.map((o) => o.name).join(', ') })}
-          </Text>
-          <Button
-            title={
+                ? t("Use this account for work too. Your workplace sees you only while you're clocked in.")
+                : t("You're in {orgs}. Clock in and out from the Work tab.", { orgs: workOrgs.map((o) => o.name).join(', ') })
+          }
+        >
+          <ListRow
+            icon="work"
+            label={
               pendingInvite
                 ? t('Finish joining {org}', { org: pendingInvite.name })
                 : workOrgs.length === 0
                   ? t('Join or create an organization')
                   : t('Join another organization')
             }
-            variant="secondary"
             onPress={() => router.push('/add-org')}
           />
-        </View>
+        </ListSection>
 
-        {circles.length > 0 && (
-          <View style={styles.subsection}>
-            <Text style={styles.sectionLabel} accessibilityRole="header">{t('Circles')}</Text>
-            {circles.map((circle) =>
-              renamingCircleId === circle.id ? (
-                <View key={circle.id} style={styles.renameForm}>
-                  <TextField
-                    label={t('Circle name')}
-                    value={renameValue}
-                    onChangeText={setRenameValue}
-                    autoCapitalize="words"
-                  />
-                  {renameError && <ErrorText style={styles.error}>{renameError}</ErrorText>}
-                  <View style={styles.circleRow}>
-                    <View style={styles.circleButton}>
-                      <Button title={t('Save')} onPress={handleSaveRename} loading={renameSaving} />
-                    </View>
-                    <View style={styles.circleButton}>
-                      <Button
-                        title={t('Cancel')}
-                        variant="secondary"
-                        onPress={() => setRenamingCircleId(null)}
-                        disabled={renameSaving}
-                      />
-                    </View>
+        <ListSection title={t('Privacy and security')} footer={lockError ? <ErrorText style={styles.errorFooter}>{lockError}</ErrorText> : undefined}>
+          <SwitchRow icon="lock" label={t('Lock the app')} detail={t('Face ID, fingerprint or passcode to open Safe Circle.')} value={lockEnabled} onValueChange={handleToggleLock} />
+          <ListRow icon="shield" label={t('How your privacy works')} onPress={() => router.push('/privacy')} />
+          <ListRow icon="members" label={t("Who's checked on me")} onPress={() => router.push('/location-views')} />
+          <ListRow icon="history" label={t('Location history')} onPress={() => router.push('/history-retention')} />
+          <ListRow icon="eye" label={t('Ghost mode')} detail={t('Hide your location from chosen people.')} onPress={() => router.push('/ghost-mode')} />
+          <ListRow icon="note" label={t('Privacy policy')} onPress={() => router.push('/privacy-policy')} />
+        </ListSection>
+
+        {(canChooseAppearance || canChooseLanguage) && (
+          <ListSection title={t('Display')}>
+            {canChooseAppearance && (
+              <ListBlock>
+                <View style={styles.blockHead}>
+                  <Icon name="sun" size={21} color={colors.muted} />
+                  <View style={styles.flex}>
+                    <Text style={styles.blockLabel}>{t('Appearance')}</Text>
+                    <Text style={styles.blockDetail}>{t("Match your iPhone's light or dark setting, or always use one.")}</Text>
                   </View>
                 </View>
-              ) : (
-                <View key={circle.id} style={styles.circleRow}>
-                  <View style={styles.circleButton}>
-                    <Button
-                      title={circle.id === selectedCircle?.id ? `✓ ${circle.name}` : circle.name}
-                      variant={circle.id === selectedCircle?.id ? 'primary' : 'secondary'}
-                      onPress={() => setSelectedCircleId(circle.id)}
-                    />
-                  </View>
-                  {circle.created_by === session?.user.id ? (
-                    <>
+                <View style={styles.segment}>
+                  {APPEARANCE_OPTIONS.map((option) => {
+                    const selected = appearance === option.value;
+                    return (
                       <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`Rename ${circle.name}`}
-                        onPress={() => startRenameCircle(circle)}
-                        style={styles.leaveLink}
-                        hitSlop={8}
+                        key={option.value}
+                        style={[styles.segmentItem, selected && styles.segmentSelected]}
+                        onPress={() => {
+                          if (selected) return;
+                          setAppearancePref(option.value);
+                          setAppearance(option.value);
+                          applyAppearancePref(option.value); // switches the whole app now
+                        }}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected }}
                       >
-                        <Text style={styles.renameLinkText}>{t('Rename')}</Text>
+                        <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>{t(option.label)}</Text>
                       </Pressable>
-                      {/* Creators delete instead of leave — leaving your own
-                          circle would orphan it, see handleDeleteCircle. */}
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`Delete ${circle.name}`}
-                        onPress={() => confirmDeleteCircle(circle)}
-                        disabled={deletingCircleId === circle.id}
-                        style={styles.leaveLink}
-                        hitSlop={8}
-                      >
-                        {deletingCircleId === circle.id ? (
-                          <ActivityIndicator size="small" color={colors.danger} />
-                        ) : (
-                          <Text style={styles.leaveLinkText}>{t('Delete')}</Text>
-                        )}
-                      </Pressable>
-                    </>
-                  ) : (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`Leave ${circle.name}`}
-                      onPress={() => confirmLeaveCircle(circle)}
-                      disabled={leavingCircleId === circle.id}
-                      style={styles.leaveLink}
-                      hitSlop={8}
-                    >
-                      {leavingCircleId === circle.id ? (
-                        <ActivityIndicator size="small" color={colors.danger} />
-                      ) : (
-                        <Text style={styles.leaveLinkText}>{t('Leave')}</Text>
-                      )}
-                    </Pressable>
-                  )}
+                    );
+                  })}
                 </View>
-              ),
+              </ListBlock>
             )}
-          </View>
+            {canChooseLanguage && (
+              <ListBlock>
+                <View style={styles.blockHead}>
+                  <Icon name="globe" size={21} color={colors.muted} />
+                  <View style={styles.flex}>
+                    <Text style={styles.blockLabel} accessibilityRole="header">{t('Language')}</Text>
+                    <Text style={styles.blockDetail}>{t("Follow your phone's language, or always use one.")}</Text>
+                  </View>
+                </View>
+                <View style={styles.segment}>
+                  {LANGUAGE_OPTIONS.map((option) => {
+                    const selected = languagePref === option.value;
+                    return (
+                      <Pressable
+                        key={option.value}
+                        style={[styles.segmentItem, selected && styles.segmentSelected]}
+                        onPress={() => {
+                          if (selected) return;
+                          setLanguagePref(option.value);
+                          applyLanguagePref(option.value); // switches the whole app now
+                        }}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected }}
+                        // read the language's own name in that language
+                        accessibilityLanguage={option.value === 'es' ? 'es' : option.value === 'en' ? 'en' : undefined}
+                      >
+                        <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>
+                          {option.value === 'system' ? t(option.label) : option.label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </ListBlock>
+            )}
+          </ListSection>
         )}
 
-        {selectedCircle && (
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel} accessibilityRole="header">{t('Invite someone to {circle}', { circle: selectedCircle.name })}</Text>
-          {inviteCode ? (
-            <>
-              <InviteQr code={inviteCode} />
-              <Text selectable style={styles.code}>
-                {inviteCode}
-              </Text>
-            </>
-          ) : (
-            <Text style={typography.caption}>
-              {t('Generate a code to share. Creating a new one invalidates any earlier code.')}
-            </Text>
-          )}
-          {error && <ErrorText style={styles.error}>{t(error)}</ErrorText>}
-          <Button title={t('Get invite code')} onPress={handleGetInviteCode} loading={loading} />
-          {inviteCode && (
-            <Button title={t('Share invite')} variant="secondary" onPress={handleShareInvite} />
-          )}
-        </View>
-        )}
+        <ListSection title={t('Account')}>
+          <ListRow icon="download" label={t('Download my data')} onPress={handleExportData} busy={exporting} />
+          <ListRow icon="help" label={t('Show the welcome tour')} onPress={showTourAgain} />
+          <ListRow icon="logout" label={t('Sign out')} onPress={handleSignOut} />
+          <ListRow icon="trash" label={t('Delete my account')} destructive onPress={() => router.push('/delete-account')} />
+        </ListSection>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel} accessibilityRole="header">{t('Your data')}</Text>
-          <Text style={typography.caption}>
-            {t('Download everything Safe Circle holds about you, or delete your account for good.')}
-          </Text>
-          <Button title={t('Download my data')} variant="secondary" onPress={handleExportData} loading={exporting} />
-          <Button title={t('Delete my account')} variant="secondary" onPress={() => router.push('/delete-account')} />
-        </View>
-
-        <View style={styles.section}>
-          <Button title={t('Sign out')} variant="secondary" onPress={handleSignOut} />
-        </View>
-
-        <View style={styles.aboutSection}>
+        <View style={styles.about}>
           <Text style={styles.aboutTitle}>{t('Safe Circle')}</Text>
-          <Text style={typography.caption}>{t('Created and developed by Surendra B K')}</Text>
-          <Text style={typography.caption}>{t('github.com/surendr7a/SafeCircle')}</Text>
+          <Text style={styles.blockDetail}>{t('Created and developed by Surendra B K')}</Text>
+          <Text style={styles.blockDetail}>{t('github.com/surendr7a/SafeCircle')}</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -1091,64 +866,44 @@ export default function SettingsTab() {
 
 const styles = themed(() => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: appColors.page },
-  aboutSection: { alignItems: 'center', gap: 2, paddingTop: spacing.md },
-  aboutTitle: { ...typography.caption, color: colors.textHeading, fontWeight: '700' },
-  content: {
-    padding: spacing.md,
-    paddingBottom: spacing.xl,
-    gap: spacing.md,
-  },
-  title: { fontSize: 34, fontWeight: '800', color: appColors.ink, letterSpacing: -0.5, marginBottom: spacing.xs },
-  // each top-level group is a white card; a group inside one is set off by a hairline
-  section: { ...ui.card, gap: spacing.sm + 2 },
-  subsection: {
-    gap: spacing.sm,
-    marginTop: spacing.xs,
-    paddingTop: spacing.sm + 4,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: appColors.line,
-  },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  chip: {
-    borderRadius: radius.full,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    backgroundColor: colors.chip,
-  },
-  chipSelected: { backgroundColor: colors.accentFill },
-  chipText: { fontSize: 14, color: appColors.ink, fontWeight: '600' },
-  chipTextSelected: { color: '#fff' },
-  photoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  content: { padding: spacing.md, paddingBottom: spacing.xl, gap: spacing.lg },
+  title: { fontSize: 32, fontWeight: '700', color: appColors.ink, letterSpacing: -0.5 },
+  flex: { flex: 1 },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.xs },
+  profileText: { flex: 1, gap: 2 },
+  profileName: { fontSize: 20, fontWeight: '600', color: appColors.ink },
+  profileEmail: { fontSize: 14, color: appColors.muted },
+  links: { flexDirection: 'row', gap: spacing.md, marginTop: 4 },
+  link: { color: colors.accent, fontSize: 15, fontWeight: '500' },
+  dangerLink: { color: colors.danger, fontSize: 15, fontWeight: '500' },
   photoBusy: { opacity: 0.4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  rowText: { flex: 1, gap: 2 },
-  // wraps at large text sizes rather than pushing links off the screen
-  circleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
-  circleButton: { flex: 1 },
-  leaveLink: { paddingHorizontal: spacing.xs },
-  leaveLinkText: { color: colors.danger, fontSize: 14, fontWeight: '700' },
-  renameLinkText: { color: colors.accent, fontSize: 14, fontWeight: '700' },
-  renameForm: { gap: spacing.sm },
-  sectionLabel: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: appColors.muted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-  },
+  buttonRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chip: { borderRadius: radius.full, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: colors.chip },
+  chipSelected: { backgroundColor: colors.accentFill },
+  chipText: { fontSize: 14, color: appColors.ink, fontWeight: '500' },
+  chipTextSelected: { color: '#fff' },
+  circleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingRight: spacing.md, minHeight: 48 },
+  circleName: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: spacing.md },
+  circleNameText: { flexShrink: 1, fontSize: 16, color: appColors.ink },
+  invite: { alignItems: 'center', gap: spacing.sm, paddingBottom: spacing.xs },
   code: {
-    fontSize: 32,
-    fontWeight: '800',
+    fontSize: 28,
+    fontWeight: '700',
     letterSpacing: 4,
-    color: colors.accent,
-    backgroundColor: colors.tint,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: isDark ? '#4c3a85' : '#d8ccfb',
-    borderRadius: 16,
-    textAlign: 'center',
-    paddingVertical: spacing.md,
-    overflow: 'hidden',
+    color: appColors.ink,
+    fontVariant: ['tabular-nums'],
   },
+  blockHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  blockLabel: { fontSize: 16, color: appColors.ink },
+  blockDetail: { fontSize: 13, lineHeight: 18, color: appColors.muted },
+  segment: { flexDirection: 'row', backgroundColor: colors.chip, borderRadius: 10, padding: 3, gap: 3 },
+  segmentItem: { flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 8 },
+  segmentSelected: { backgroundColor: colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  segmentText: { fontSize: 14, color: appColors.muted, fontWeight: '500' },
+  segmentTextSelected: { color: appColors.ink, fontWeight: '600' },
+  about: { alignItems: 'center', gap: 2, paddingTop: spacing.sm },
+  aboutTitle: { fontSize: 13, color: appColors.ink, fontWeight: '600' },
   error: { color: colors.danger, fontSize: 14 },
+  errorFooter: { color: colors.danger, fontSize: 13, paddingHorizontal: spacing.md },
 }));

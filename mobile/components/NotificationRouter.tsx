@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { useAccount } from '@/contexts/AccountContext';
@@ -6,7 +7,13 @@ import { routeForNotification } from '@/lib/notificationRoute';
 
 // Opens the screen a tapped notification is about (lib/notificationRoute.ts),
 // whether the tap started the app or brought it back. Draws nothing.
+// Browsers have no notification taps to read, and asking for one there
+// throws, which blanked the whole signed-in web app.
 export function NotificationRouter() {
+  return Platform.OS === 'web' ? null : <TappedNotificationRouter />;
+}
+
+function TappedNotificationRouter() {
   const router = useRouter();
   const { orgs } = useAccount();
   const response = Notifications.useLastNotificationResponse();
