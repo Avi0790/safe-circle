@@ -12,7 +12,7 @@ iPhone · Android · CarPlay · Web dashboard · English and Español
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ECF8E?logo=supabase&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
-Created, designed and developed by **[Surendra B K](https://github.com/surendr7a)**
+Created and developed by **[Surendra B K](https://github.com/surendr7a)** and **[Avinaya Khadka](https://github.com/Avi0790)**
 
 </div>
 
@@ -217,8 +217,10 @@ SafeCircle/
 
 ## Author and license
 
-**Surendra B K** — creator and developer of Safe Circle: the backend, the mobile app, the web dashboard, the tests and the CI.
-GitHub: [@surendr7a](https://github.com/surendr7a)
+| Team member | Role |
+|---|---|
+| **Surendra B K** ([@surendr7a](https://github.com/surendr7a)) | Creator and developer of Safe Circle |
+| **Avinaya Khadka** ([@Avi0790](https://github.com/Avi0790)) | Developer: backend (Supabase, PostgreSQL) and the React Native mobile app |
 
 CS capstone project, Fall 2026.
 
