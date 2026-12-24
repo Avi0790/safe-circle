@@ -349,13 +349,13 @@ describe('Settings tab: appearance', () => {
     expect(mockAppearance.set).toHaveBeenCalledWith('dark');
     expect(option('Dark').props.accessibilityState).toEqual({ selected: true });
     expect(theme.isDark).toBe(true);
-    expect(theme.colors.page).toBe('#0b0c10');
+    expect(theme.colors.page).toBe('#0e1012');
     expect(alert).not.toHaveBeenCalled(); // no "reopen the app" any more
 
     await press(r, 'Light');
     expect(mockAppearance.set).toHaveBeenLastCalledWith('light');
     expect(theme.isDark).toBe(false);
-    expect(theme.colors.page).toBe('#f3f2f8');
+    expect(theme.colors.page).toBe('#f4f2ed');
     alert.mockRestore();
   });
 });

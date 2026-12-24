@@ -39,7 +39,7 @@ export function Button({ title, onPress, loading, disabled, variant = 'primary',
 
 const styles = themed(() => StyleSheet.create({
   base: {
-    borderRadius: 16,
+    borderRadius: 12,
     paddingVertical: spacing.md - 1,
     paddingHorizontal: spacing.md,
     alignItems: 'center',
@@ -47,11 +47,6 @@ const styles = themed(() => StyleSheet.create({
   },
   primary: {
     backgroundColor: colors.accentFill,
-    shadowColor: colors.accent,
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
   },
   secondary: {
     backgroundColor: colors.chip,
@@ -66,7 +61,7 @@ const styles = themed(() => StyleSheet.create({
   primaryText: {
     color: '#fff',
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   secondaryText: {
     color: colors.accent,

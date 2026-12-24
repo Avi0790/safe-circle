@@ -38,6 +38,7 @@ import { formatClockTime, formatTimeLeft, getShareStatus, isDriving, isStale, is
 import type { LatestLocation, MapPin, MemberWithLocation } from '@/lib/types';
 import { colors, isDark, radius, spacing, themed, useThemeVersion } from '@/lib/theme';
 import { t } from '@/lib/i18n';
+import { Icon, splitLeadingEmoji } from '@/components/ui/Icon';
 
 const DEFAULT_REGION = {
   latitude: 37.7749,
@@ -312,13 +313,11 @@ export default function MapTab() {
               }}
               accessibilityLabel={t('Show everyone')}
             >
-              <Text allowFontScaling={false} style={styles.mapTypeButtonText}>👥</Text>
+              <Icon name="members" size={22} color={colors.accent} />
             </Pressable>
           )}
           <Pressable accessibilityRole="button" style={styles.mapTypeButton} onPress={() => setModesOpen(true)} accessibilityLabel={t('Map modes')}>
-            <Text allowFontScaling={false} style={styles.mapTypeButtonText}>
-              {mapMode.mode === 'satellite' || mapMode.mode === 'flyover' ? '🛰️' : '🗺️'}
-            </Text>
+            <Icon name={mapMode.mode === 'satellite' || mapMode.mode === 'flyover' ? 'satellite' : 'layers'} size={22} color={colors.accent} />
           </Pressable>
         </View>
         <SosBanner events={sosEvents} onChanged={refreshSos} />
@@ -329,15 +328,17 @@ export default function MapTab() {
         <TripBanner trips={trips} />
         {locationIssue === 'denied' && (
           <Pressable accessibilityRole="button" style={styles.locationBanner} onPress={() => Linking.openSettings()}>
+            <Icon name="pin" size={18} color={colors.ink} />
             <Text style={styles.locationBannerText}>
-              {t("📍 Location access is off, so the map can't center on you. Tap to open Settings.")}
+              {splitLeadingEmoji(t("📍 Location access is off, so the map can't center on you. Tap to open Settings.")).text}
             </Text>
           </Pressable>
         )}
         {locationIssue === 'unavailable' && (
           <View style={styles.locationBanner}>
+            <Icon name="pin" size={18} color={colors.ink} />
             <Text style={styles.locationBannerText}>
-              {t("📍 Couldn't get your location right now — try again outdoors or with a clearer signal.")}
+              {splitLeadingEmoji(t("📍 Couldn't get your location right now — try again outdoors or with a clearer signal.")).text}
             </Text>
           </View>
         )}
@@ -443,22 +444,22 @@ const styles = themed(() => StyleSheet.create({
     paddingVertical: spacing.sm + 2,
     paddingLeft: spacing.md,
     paddingRight: spacing.sm + 2,
-    borderRadius: 22,
-    backgroundColor: isDark ? 'rgba(23,26,33,0.96)' : 'rgba(255,255,255,0.96)',
-    shadowColor: '#1e1b4b',
-    shadowOpacity: 0.15,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
+    borderRadius: 16,
+    backgroundColor: isDark ? 'rgba(24,27,30,0.97)' : 'rgba(255,255,255,0.97)',
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
   },
   circleText: { flex: 1, gap: 1 },
-  circleKicker: { fontSize: 11, fontWeight: '800', color: colors.accent, letterSpacing: 0.8 },
-  circleName: { fontSize: 20, fontWeight: '800', color: colors.ink },
+  circleKicker: { fontSize: 12, fontWeight: '600', color: colors.accent },
+  circleName: { fontSize: 19, fontWeight: '700', color: colors.ink },
   circleSub: { fontSize: 13, color: colors.muted },
   mapTypeButton: {
     width: 46,
     height: 46,
-    borderRadius: 16,
+    borderRadius: 12,
     backgroundColor: colors.tint,
     alignItems: 'center',
     justifyContent: 'center',
@@ -468,11 +469,16 @@ const styles = themed(() => StyleSheet.create({
   locationBanner: {
     marginHorizontal: spacing.sm,
     marginBottom: spacing.sm,
-    backgroundColor: colors.stale,
+    backgroundColor: colors.warnBg,
+    borderWidth: 1,
+    borderColor: colors.warnBorder,
     borderRadius: radius.md,
-    padding: spacing.md,
+    padding: spacing.sm + 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
-  locationBannerText: { color: '#fff', fontSize: 13, fontWeight: '600' },
+  locationBannerText: { flex: 1, color: colors.ink, fontSize: 14, lineHeight: 19 },
   loadingOverlay: {
     position: 'absolute',
     top: spacing.md,

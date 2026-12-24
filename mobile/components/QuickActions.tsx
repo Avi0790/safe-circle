@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { requestRide } from '@/lib/rides';
 import { colors, spacing, themed } from '@/lib/theme';
 import { t } from '@/lib/i18n';
+import { Icon, splitLeadingEmoji } from '@/components/ui/Icon';
 
 // The Safe Circle actions that go beyond sharing a dot on a map — five of
 // them now, too many to stack as separate pills without covering half the
@@ -72,7 +73,12 @@ export function QuickActions({ onRideRequested }: { onRideRequested: () => void 
         </View>
       )}
       <Pressable accessibilityRole="button" style={styles.pill} onPress={() => setOpen((v) => !v)}>
-        <Text style={styles.pillText} maxFontSizeMultiplier={1.5}>{open ? t('✕ Close') : t('⋯ Quick actions')}</Text>
+        <View style={styles.pillInner}>
+          <Icon name={open ? 'close' : 'more'} size={18} color={colors.accent} />
+          <Text style={styles.pillText} maxFontSizeMultiplier={1.5}>
+            {splitLeadingEmoji(open ? t('✕ Close') : t('⋯ Quick actions')).text}
+          </Text>
+        </View>
       </Pressable>
     </View>
   );
@@ -89,20 +95,18 @@ function MenuRow({
   right?: ReactNode;
   last?: boolean;
 }) {
-  // "🧭 Directions": the emoji goes in a tile, the words beside it
-  const [icon, ...words] = label.split(' ');
+  // "🧭 Directions": the emoji becomes a line icon, the words go beside it
+  const { icon, text } = splitLeadingEmoji(label);
   return (
     <Pressable
       accessibilityRole="button"
       style={({ pressed }) => [styles.menuRow, !last && styles.menuRowBorder, pressed && { backgroundColor: colors.chip }]}
       onPress={onPress}
-      accessibilityLabel={label}
+      accessibilityLabel={text}
     >
       <View style={styles.menuRowLeft}>
-        <View style={styles.menuIcon}>
-          <Text allowFontScaling={false} style={styles.menuIconText}>{icon}</Text>
-        </View>
-        <Text style={styles.menuRowText}>{words.join(' ')}</Text>
+        <View style={styles.menuIcon}>{icon ? <Icon name={icon} size={20} color={colors.accent} /> : null}</View>
+        <Text style={styles.menuRowText}>{text}</Text>
       </View>
       {right}
     </Pressable>
@@ -113,11 +117,11 @@ const styles = themed(() => StyleSheet.create({
   container: { position: 'absolute', bottom: spacing.lg, left: spacing.md },
   menu: {
     backgroundColor: colors.card,
-    borderRadius: 22,
+    borderRadius: 16,
     marginBottom: spacing.sm,
     minWidth: 250,
     paddingVertical: 6,
-    shadowColor: '#1e1b4b',
+    shadowColor: '#000',
     shadowOpacity: 0.18,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
@@ -136,13 +140,14 @@ const styles = themed(() => StyleSheet.create({
   menuIcon: {
     width: 36,
     height: 36,
-    borderRadius: 11,
+    borderRadius: 10,
     backgroundColor: colors.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   menuIconText: { fontSize: 18 },
-  menuRowText: { color: colors.ink, fontWeight: '700', fontSize: 15 },
+  menuRowText: { color: colors.ink, fontWeight: '500', fontSize: 16 },
+  pillInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   pill: {
     backgroundColor: colors.card,
     borderRadius: 26,
@@ -150,7 +155,7 @@ const styles = themed(() => StyleSheet.create({
     paddingVertical: spacing.sm + 6,
     minWidth: 150,
     alignItems: 'center',
-    shadowColor: '#1e1b4b',
+    shadowColor: '#000',
     shadowOpacity: 0.18,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },

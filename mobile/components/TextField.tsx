@@ -32,13 +32,13 @@ const styles = themed(() => StyleSheet.create({
   label: {
     ...typography.caption,
     color: colors.textHeading,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   input: {
     backgroundColor: colors.input,
     borderWidth: 1,
     borderColor: colors.inputBorder,
-    borderRadius: 14,
+    borderRadius: 12,
     paddingHorizontal: spacing.md - 2,
     paddingVertical: spacing.sm + 4,
     fontSize: 16,

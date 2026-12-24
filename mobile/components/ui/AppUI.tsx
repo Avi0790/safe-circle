@@ -2,9 +2,10 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { colors, themed } from '@/lib/theme';
+import { Icon, iconForEmoji } from '@/components/ui/Icon';
 import { t } from '@/lib/i18n';
 
-// Safe Circle's shared look (first made for the Work tab): gradient hero cards, white grouped
+// Safe Circle's shared look (first made for the Work tab): solid hero cards, white grouped
 // cards, icon tiles, pills and a seat meter. Drawn with react-native-svg and
 // plain views, so they need no extra native modules.
 
@@ -25,11 +26,11 @@ export const appColors = {
   get line() {
     return colors.line;
   },
-  // hero gradients: [from, to]
-  offShift: ['#3b1f8f', '#7c3aed'] as const,
-  onShift: ['#047857', '#10b981'] as const,
-  ended: ['#334155', '#64748b'] as const,
-  crew: ['#1e1b4b', '#6d28d9'] as const,
+  // hero colours: [fill, text on white buttons]. Solid, not gradients.
+  offShift: ['#1f2a2b', '#1f2a2b'] as const,
+  onShift: ['#0b6b5a', '#0b6b5a'] as const,
+  ended: ['#4a5258', '#4a5258'] as const,
+  crew: ['#16191c', '#16191c'] as const,
 };
 
 let gradientSeq = 0;
@@ -51,17 +52,10 @@ export function GradientFill({ from, to }: { from: string; to: string }) {
   );
 }
 
-// The coloured card at the top of each organization, with two soft circles
-// for depth.
-export function HeroCard({ colors: [from, to], children }: { colors: readonly [string, string]; children: ReactNode }) {
-  return (
-    <View style={ui.hero}>
-      <GradientFill from={from} to={to} />
-      <View style={[ui.orb, { width: 220, height: 220, top: -90, right: -70 }]} pointerEvents="none" />
-      <View style={[ui.orb, { width: 140, height: 140, bottom: -60, left: -40 }]} pointerEvents="none" />
-      {children}
-    </View>
-  );
+// The solid card at the top of each organization: dark when off shift,
+// green while on shift, grey when the shift has ended.
+export function HeroCard({ colors: [fill], children }: { colors: readonly [string, string]; children: ReactNode }) {
+  return <View style={[ui.hero, { backgroundColor: fill }]}>{children}</View>;
 }
 
 export function Card({ children, tone, style }: { children: ReactNode; tone?: 'warn' | 'danger'; style?: ViewStyle }) {
@@ -124,16 +118,17 @@ export function HeroButton({
       {loading ? (
         <ActivityIndicator color={outline ? '#fff' : tint} />
       ) : (
-        <Text style={[ui.heroButtonText, { color: outline ? '#fff' : tint }]}>
-          {icon ? `${icon}  ` : ''}
-          {title}
-        </Text>
+        <View style={ui.heroButtonInner}>
+          {iconForEmoji(icon) ? <Icon name={iconForEmoji(icon)!} size={20} color={outline ? '#fff' : tint} /> : null}
+          <Text style={[ui.heroButtonText, { color: outline ? '#fff' : tint }]}>{title}</Text>
+        </View>
       )}
     </Pressable>
   );
 }
 
-// A square-ish tile with an emoji icon, for the owner's tools.
+// A square-ish tile with an icon, for the owner's tools. `icon` is still the
+// old emoji, mapped to its line icon in components/ui/Icon.tsx.
 export function ActionTile({
   icon,
   title,
@@ -158,7 +153,11 @@ export function ActionTile({
       style={({ pressed }) => [ui.tile, pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 }]}
     >
       <View style={ui.tileIcon}>
-        <Text allowFontScaling={false} style={ui.tileEmoji}>{icon}</Text>
+        {iconForEmoji(icon) ? (
+          <Icon name={iconForEmoji(icon)!} size={20} color={colors.accent} />
+        ) : (
+          <Text allowFontScaling={false} style={ui.tileEmoji}>{icon}</Text>
+        )}
       </View>
       <Text style={ui.tileTitle}>{title}</Text>
       <Text style={ui.tileCaption}>{caption}</Text>
@@ -240,42 +239,31 @@ export function LiveElapsed({ since, style }: { since: string; style?: object })
 
 export const ui = themed(() => StyleSheet.create({
   hero: {
-    borderRadius: 24,
+    borderRadius: 18,
     overflow: 'hidden',
     padding: 20,
     gap: 10,
-    shadowColor: '#312e81',
-    shadowOpacity: 0.25,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 6,
   },
-  orb: { position: 'absolute', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.08)' },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   heroOrg: { fontSize: 20, fontWeight: '700', color: '#fff', flexShrink: 1 },
   heroRole: { fontSize: 13, color: 'rgba(255,255,255,0.75)' },
-  heroBig: { fontSize: 46, fontWeight: '800', color: '#fff', letterSpacing: -1, fontVariant: ['tabular-nums'] },
+  heroBig: { fontSize: 44, fontWeight: '700', color: '#fff', letterSpacing: -1, fontVariant: ['tabular-nums'] },
   heroBody: { fontSize: 15, color: 'rgba(255,255,255,0.9)', lineHeight: 21 },
   heroSmall: { fontSize: 13, color: 'rgba(255,255,255,0.75)', lineHeight: 18 },
   card: {
     backgroundColor: appColors.card,
-    borderRadius: 20,
+    borderRadius: 16,
     padding: 16,
     gap: 10,
-    shadowColor: '#1e1b4b',
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: appColors.line,
   },
   cardWarn: { backgroundColor: colors.warnBg, borderWidth: 1, borderColor: colors.warnBorder },
   cardDanger: { backgroundColor: colors.dangerBg, borderWidth: 1, borderColor: colors.dangerBorder },
   sectionTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: appColors.muted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
+    fontSize: 15,
+    fontWeight: '600',
+    color: appColors.ink,
   },
   pill: {
     alignSelf: 'flex-start',
@@ -285,37 +273,35 @@ export const ui = themed(() => StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.18)',
   },
   pillLight: { backgroundColor: colors.tint },
-  pillText: { fontSize: 12, fontWeight: '700', color: '#fff', letterSpacing: 0.3 },
+  pillText: { fontSize: 12, fontWeight: '600', color: '#fff' },
   pillTextLight: { color: colors.accent },
-  heroButton: { height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
+  heroButton: { height: 54, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
   heroButtonSolid: { backgroundColor: '#fff' },
   heroButtonOutline: { borderWidth: 2, borderColor: 'rgba(255,255,255,0.85)' },
-  heroButtonText: { fontSize: 17, fontWeight: '700' },
+  heroButtonText: { fontSize: 17, fontWeight: '600' },
+  heroButtonInner: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   tile: {
     flexBasis: '47%',
     flexGrow: 1,
     backgroundColor: appColors.card,
-    borderRadius: 20,
+    borderRadius: 16,
     padding: 14,
     gap: 4,
-    shadowColor: '#1e1b4b',
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: appColors.line,
   },
   tileIcon: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: colors.tint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 6,
   },
   tileEmoji: { fontSize: 20 },
-  tileTitle: { fontSize: 16, fontWeight: '700', color: appColors.ink },
+  tileTitle: { fontSize: 16, fontWeight: '600', color: appColors.ink },
   tileCaption: { fontSize: 12, color: appColors.muted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
@@ -343,6 +329,6 @@ export const ui = themed(() => StyleSheet.create({
   rowSub: { fontSize: 13, color: appColors.muted },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: appColors.line, marginLeft: 48 },
   stat: { flex: 1, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12 },
-  statValue: { fontSize: 20, fontWeight: '800', color: '#fff', fontVariant: ['tabular-nums'] },
-  statLabel: { fontSize: 11, fontWeight: '600', color: 'rgba(255,255,255,0.75)', textTransform: 'uppercase', letterSpacing: 0.5 },
+  statValue: { fontSize: 20, fontWeight: '700', color: '#fff', fontVariant: ['tabular-nums'] },
+  statLabel: { fontSize: 12, fontWeight: '500', color: 'rgba(255,255,255,0.75)' },
 }));

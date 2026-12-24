@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ACCOUNT_TYPES, type AccountType } from '@/lib/accountType';
 import { colors, spacing, themed, typography } from '@/lib/theme';
 import { t } from '@/lib/i18n';
+import { Icon, iconForEmoji } from '@/components/ui/Icon';
 
 export function AccountTypePicker({
   value,
@@ -23,7 +24,9 @@ export function AccountTypePicker({
             onPress={() => onChange(option.id)}
             style={[styles.card, selected && styles.cardSelected]}
           >
-            <Text allowFontScaling={false} style={styles.emoji}>{option.emoji}</Text>
+            <View style={[styles.iconTile, selected && styles.iconTileSelected]}>
+              <Icon name={iconForEmoji(option.emoji) ?? 'person'} size={22} color={selected ? '#fff' : colors.accent} />
+            </View>
             <View style={styles.text}>
               <Text style={styles.title}>{t(option.title)}</Text>
               <Text style={typography.caption}>{t(option.description)}</Text>
@@ -42,14 +45,15 @@ const styles = themed(() => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: colors.inputBorder,
+    borderRadius: 14,
     padding: spacing.md - 2,
-    backgroundColor: colors.input,
+    backgroundColor: colors.card,
   },
   cardSelected: { borderColor: colors.accent, backgroundColor: colors.tint },
-  emoji: { fontSize: 26 },
+  iconTile: { width: 40, height: 40, borderRadius: 10, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center' },
+  iconTileSelected: { backgroundColor: colors.accentFill },
   text: { flex: 1, gap: 2 },
-  title: { fontSize: 16, fontWeight: '700', color: colors.textHeading },
+  title: { fontSize: 16, fontWeight: '600', color: colors.textHeading },
 }));

@@ -2,25 +2,25 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
-import { GradientFill } from '@/components/ui/AppUI';
 import { colors, themed } from '@/lib/theme';
 import { t } from '@/lib/i18n';
 
 // The Safe Circle mark: you at the centre, your circle around you.
-export function LogoMark({ size = 72 }: { size?: number }) {
+export function LogoMark({ size = 44 }: { size?: number }) {
   return (
-    <View style={[styles.logo, { width: size, height: size, borderRadius: size * 0.3 }]}>
-      <Svg width={size * 0.7} height={size * 0.7} viewBox="0 0 100 100">
-        <Circle cx="50" cy="50" r="44" stroke="#fff" strokeOpacity={0.35} strokeWidth="6" fill="none" />
-        <Circle cx="50" cy="50" r="29" stroke="#fff" strokeOpacity={0.7} strokeWidth="6" fill="none" />
-        <Circle cx="50" cy="50" r="13" fill="#fff" />
+    <View style={[styles.logo, { width: size, height: size, borderRadius: size * 0.28 }]}>
+      <Svg width={size * 0.68} height={size * 0.68} viewBox="0 0 100 100">
+        <Circle cx="50" cy="50" r="42" stroke="#fff" strokeOpacity={0.45} strokeWidth="7" fill="none" />
+        <Circle cx="50" cy="50" r="15" fill="#fff" />
       </Svg>
     </View>
   );
 }
 
-// The sign-in, sign-up and reset screens: a violet gradient with the mark,
-// the form in a white card, and the links to the other screens below it.
+// The sign-in, sign-up and reset screens: the mark and name at the top,
+// a plain heading, the form, and the links to the other screens below it.
+// Flat on purpose: the people opening this may be worried about someone,
+// so it should read as a tool, not an advert.
 export function AuthScreen({
   title,
   subtitle,
@@ -36,20 +36,19 @@ export function AuthScreen({
 }) {
   return (
     <View style={styles.root}>
-      <GradientFill from="#1e1b4b" to="#7c3aed" />
-      <View style={[styles.orb, { width: 320, height: 320, top: -120, right: -140 }]} pointerEvents="none" />
-      <View style={[styles.orb, { width: 220, height: 220, bottom: -80, left: -90 }]} pointerEvents="none" />
       <SafeAreaView style={styles.flex}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             <View style={styles.brand}>
               <LogoMark />
-              <Text maxFontSizeMultiplier={1.3} style={styles.appName} accessibilityRole="header">
-                Safe Circle
-              </Text>
-              <Text style={styles.tagline}>{tagline}</Text>
+              <View style={styles.flex}>
+                <Text maxFontSizeMultiplier={1.3} style={styles.appName} accessibilityRole="header">
+                  Safe Circle
+                </Text>
+                <Text style={styles.tagline}>{tagline}</Text>
+              </View>
             </View>
-            <View style={styles.card}>
+            <View style={styles.form}>
               {title ? (
                 <Text style={styles.title} accessibilityRole="header">
                   {title}
@@ -80,44 +79,34 @@ export function CardScreen({ children }: { children: ReactNode }) {
   );
 }
 
-// For links and text sitting on the gradient, under the card.
+// For the links under the form.
 export const authStyles = themed(() => StyleSheet.create({
-  footerText: { fontSize: 14, color: 'rgba(255,255,255,0.8)' },
-  footerLink: { fontSize: 14, color: '#fff', fontWeight: '800' },
-  cardLink: { fontSize: 14, color: colors.accent, fontWeight: '700', textAlign: 'center' },
+  footerText: { fontSize: 15, color: colors.muted },
+  footerLink: { fontSize: 15, color: colors.accent, fontWeight: '600' },
+  cardLink: { fontSize: 15, color: colors.accent, fontWeight: '600', textAlign: 'center' },
   error: { color: colors.danger, fontSize: 14 },
   form: { gap: 14 },
 }));
 
 const styles = themed(() => StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1e1b4b' },
+  root: { flex: 1, backgroundColor: colors.page },
   flex: { flex: 1 },
-  orb: { position: 'absolute', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.07)' },
-  content: { flexGrow: 1, justifyContent: 'center', padding: 20, gap: 20 },
-  brand: { alignItems: 'center', gap: 8, marginBottom: 4 },
-  logo: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.25)',
-    marginBottom: 6,
-  },
-  appName: { fontSize: 32, fontWeight: '800', color: '#fff', letterSpacing: -0.5 },
-  tagline: { fontSize: 15, color: 'rgba(255,255,255,0.8)', textAlign: 'center', lineHeight: 21, paddingHorizontal: 12 },
+  content: { flexGrow: 1, padding: 24, paddingTop: 32, gap: 28 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  logo: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentFill },
+  appName: { fontSize: 20, fontWeight: '700', color: colors.ink },
+  tagline: { fontSize: 13, color: colors.muted, lineHeight: 18 },
+  form: { gap: 14 },
   card: {
     backgroundColor: colors.card,
-    borderRadius: 28,
-    padding: 22,
+    borderRadius: 16,
+    padding: 20,
     gap: 14,
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 10,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.line,
   },
-  title: { fontSize: 24, fontWeight: '800', color: colors.ink },
-  subtitle: { fontSize: 15, color: colors.muted, lineHeight: 21, marginTop: -6 },
+  title: { fontSize: 30, fontWeight: '700', color: colors.ink, letterSpacing: -0.5 },
+  subtitle: { fontSize: 16, color: colors.muted, lineHeight: 22, marginTop: -6, marginBottom: 4 },
   footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6 },
   cardScreen: { flexGrow: 1, justifyContent: 'center', padding: 16 },
 }));

@@ -31,19 +31,19 @@ describe('theme', () => {
     for (const scheme of ['light', null] as const) {
       const t = themeWith(scheme);
       expect(t.isDark).toBe(false);
-      expect(t.colors).toMatchObject({ page: '#f3f2f8', card: '#ffffff', ink: '#0f172a', accentFill: '#7c3aed' });
+      expect(t.colors).toMatchObject({ page: '#f4f2ed', card: '#ffffff', ink: '#16191c', accentFill: '#0b6b5a' });
     }
   });
 
   it('uses the dark palette in dark mode', () => {
     const t = themeWith('dark');
     expect(t.isDark).toBe(true);
-    expect(t.colors).toMatchObject({ page: '#0b0c10', card: '#171a21', ink: '#f8fafc' });
-    // white text on filled buttons needs the deeper violet, not the light text accent
-    expect(t.colors.accentFill).toBe('#7c3aed');
+    expect(t.colors).toMatchObject({ page: '#0e1012', card: '#181b1e', ink: '#f2f1ed' });
+    // white text on filled buttons needs the deep green, not the light text accent
+    expect(t.colors.accentFill).toBe('#0b6b5a');
     expect(t.colors.accent).not.toBe(t.colors.accentFill);
     // and SOS stays a strong red
-    expect(t.colors.dangerFill).toBe('#dc2626');
+    expect(t.colors.dangerFill).toBe('#d32f2f');
   });
 
   it('both palettes define every colour', () => {
@@ -78,7 +78,7 @@ describe('switching while the app is open', () => {
     t.applyColorScheme('dark');
     expect(t.isDark).toBe(true);
     expect(t.colors).toBe(sameObject);
-    expect(t.colors.page).toBe('#0b0c10');
+    expect(t.colors.page).toBe('#0e1012');
   });
 
   it('rebuilds a themed style sheet once after a switch, and not before', () => {
@@ -89,10 +89,10 @@ describe('switching while the app is open', () => {
     expect(styles.box.backgroundColor).toBe('#ffffff');
     expect(factory).toHaveBeenCalledTimes(1);
     t.applyColorScheme('dark');
-    expect(styles.box.backgroundColor).toBe('#171a21');
+    expect(styles.box.backgroundColor).toBe('#181b1e');
     expect(factory).toHaveBeenCalledTimes(2);
-    expect({ ...styles }).toEqual({ box: { backgroundColor: '#171a21' } }); // spreads work too
-    expect(t.typography.title.color).toBe('#f8fafc');
+    expect({ ...styles }).toEqual({ box: { backgroundColor: '#181b1e' } }); // spreads work too
+    expect(t.typography.title.color).toBe('#f2f1ed');
   });
 
   it('counts switches (what screens subscribe to), and ignores a switch to the same theme', () => {

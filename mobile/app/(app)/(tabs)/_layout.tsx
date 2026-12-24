@@ -1,15 +1,14 @@
 import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
 import type { ColorValue } from 'react-native';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { useAccount } from '@/contexts/AccountContext';
 import { useCircles } from '@/contexts/CircleContext';
 import { ChatReadProvider, useChatRead } from '@/contexts/ChatReadContext';
 import { colors, useThemeVersion } from '@/lib/theme';
 import { t } from '@/lib/i18n';
 
-// Emoji ignore the tint colour, so the tab you're not on is faded instead.
-function TabIcon({ symbol, color, focused }: { symbol: string; color: ColorValue; focused: boolean }) {
-  return <Text allowFontScaling={false} style={{ fontSize: 21, color, opacity: focused ? 1 : 0.45 }}>{symbol}</Text>;
+function TabIcon({ name, color }: { name: IconName; color: ColorValue; focused: boolean }) {
+  return <Icon name={name} size={24} color={color} />;
 }
 
 export default function TabsLayout() {
@@ -37,7 +36,7 @@ function TabsWithChatBadge() {
         headerShown: false,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.muted,
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
         tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.line },
       }}
     >
@@ -45,7 +44,7 @@ function TabsWithChatBadge() {
         name="index"
         options={{
           title: t('Map'),
-          tabBarIcon: ({ color, focused }) => <TabIcon focused={focused} symbol="📍" color={color} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon focused={focused} name="map" color={color} />,
         }}
       />
       <Tabs.Screen
@@ -54,21 +53,21 @@ function TabsWithChatBadge() {
           title: t('Work'),
           // Only for people who belong to an organization.
           href: hasActiveOrg ? undefined : null,
-          tabBarIcon: ({ color, focused }) => <TabIcon focused={focused} symbol="🦺" color={color} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon focused={focused} name="work" color={color} />,
         }}
       />
       <Tabs.Screen
         name="members"
         options={{
           title: t('Members'),
-          tabBarIcon: ({ color, focused }) => <TabIcon focused={focused} symbol="👥" color={color} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon focused={focused} name="members" color={color} />,
         }}
       />
       <Tabs.Screen
         name="chat"
         options={{
           title: t('Chat'),
-          tabBarIcon: ({ color, focused }) => <TabIcon focused={focused} symbol="💬" color={color} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon focused={focused} name="chat" color={color} />,
           tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
         }}
       />
@@ -76,7 +75,7 @@ function TabsWithChatBadge() {
         name="settings"
         options={{
           title: t('Settings'),
-          tabBarIcon: ({ color, focused }) => <TabIcon focused={focused} symbol="⚙️" color={color} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon focused={focused} name="settings" color={color} />,
         }}
       />
     </Tabs>

@@ -3,7 +3,6 @@ import { Appearance } from 'react-native';
 import { getAppearancePref, resolveScheme, type AppearancePref, type Scheme } from './appearance';
 
 // Shared design tokens (Avi owns the design system, per the proposal).
-// Mirrors the web dashboard's palette so the two clients feel related.
 //
 // Light or dark: the choice in Settings → Appearance (lib/appearance.ts),
 // which by default matches the phone, and switches while the app is open.
@@ -16,65 +15,67 @@ import { getAppearancePref, resolveScheme, type AppearancePref, type Scheme } fr
 //    with it everything it draws).
 const initialPref = getAppearancePref();
 
+// Warm paper, near-black ink and one deep green accent. Green reads as
+// "safe" without competing with the SOS red, and the flat surfaces keep
+// the map, not the chrome, in front.
 const light = {
   bg: '#ffffff',
-  bgElevated: '#f8fafc',
-  border: '#e2e8f0',
-  text: '#4b5563',
-  textHeading: '#0f172a',
-  accent: '#7c3aed',
-  accentPressed: '#6d28d9',
-  accentFill: '#7c3aed', // behind white text (buttons, selected chips)
-  danger: '#dc2626',
-  dangerFill: '#dc2626', // behind white text: SOS, overdue banners, destructive buttons
-  online: '#22c55e',
-  stale: '#f59e0b',
-  offline: '#cbd5e1',
-  // the 2026 look (components/ui/AppUI.tsx)
-  page: '#f3f2f8', // grouped background behind cards
+  bgElevated: '#faf9f6',
+  border: '#e3dfd6',
+  text: '#3f454b',
+  textHeading: '#16191c',
+  accent: '#0b6b5a',
+  accentPressed: '#08574a',
+  accentFill: '#0b6b5a', // behind white text (buttons, selected chips)
+  danger: '#c62828',
+  dangerFill: '#d32f2f', // behind white text: SOS, overdue banners, destructive buttons
+  online: '#2e9e5b',
+  stale: '#d98a00',
+  offline: '#c9c4ba',
+  page: '#f4f2ed', // grouped background behind cards
   card: '#ffffff',
-  ink: '#0f172a', // headings on cards
-  muted: '#64748b', // secondary text
-  line: '#e9e7f2', // hairlines inside cards
-  chip: '#f1f0f7', // unselected chips, secondary buttons
-  tint: '#f1ecff', // icon tiles, soft accent backgrounds
-  input: '#f6f5fb',
-  inputBorder: '#ebe8f5',
-  warnBg: '#fffbeb',
-  warnBorder: '#fcd34d',
-  dangerBg: '#fef2f2',
-  dangerBorder: '#fca5a5',
-  chevron: '#cbd5e1',
+  ink: '#16191c', // headings on cards
+  muted: '#5f666e', // secondary text
+  line: '#e6e2d9', // hairlines inside cards
+  chip: '#ece9e2', // unselected chips, secondary buttons
+  tint: '#e2eeea', // icon tiles, soft accent backgrounds
+  input: '#faf9f6',
+  inputBorder: '#d9d4ca',
+  warnBg: '#fdf6e3',
+  warnBorder: '#e8c46a',
+  dangerBg: '#fbeeed',
+  dangerBorder: '#e9a6a3',
+  chevron: '#b9b3a8',
 };
 
 const dark: typeof light = {
-  bg: '#0f1115',
-  bgElevated: '#171a21',
-  border: '#2a2e38',
-  text: '#cbd5e1',
-  textHeading: '#f8fafc',
-  accent: '#a78bfa',
-  accentPressed: '#8b5cf6',
-  accentFill: '#7c3aed',
-  danger: '#f87171',
-  dangerFill: '#dc2626', // SOS stays a strong red in the dark
-  online: '#4ade80',
-  stale: '#fbbf24',
-  offline: '#3f4451',
-  page: '#0b0c10',
-  card: '#171a21',
-  ink: '#f8fafc',
-  muted: '#94a3b8',
-  line: '#2a2e38',
-  chip: '#232733',
-  tint: '#2a2340',
-  input: '#1e212a',
-  inputBorder: '#2f3340',
-  warnBg: '#2b2410',
-  warnBorder: '#a16207',
-  dangerBg: '#2b1416',
-  dangerBorder: '#b91c1c',
-  chevron: '#475569',
+  bg: '#0e1012',
+  bgElevated: '#16191c',
+  border: '#2a2e33',
+  text: '#c9ccd0',
+  textHeading: '#f2f1ed',
+  accent: '#5cc7ae',
+  accentPressed: '#46b39a',
+  accentFill: '#0b6b5a',
+  danger: '#ef7b73',
+  dangerFill: '#d32f2f', // SOS stays a strong red in the dark
+  online: '#4cc27f',
+  stale: '#f0b84a',
+  offline: '#3a3f45',
+  page: '#0e1012',
+  card: '#181b1e',
+  ink: '#f2f1ed',
+  muted: '#9aa1a9',
+  line: '#2a2e33',
+  chip: '#23272b',
+  tint: '#16302a',
+  input: '#1d2024',
+  inputBorder: '#33383e',
+  warnBg: '#2a2312',
+  warnBorder: '#9a7419',
+  dangerBg: '#2c1615',
+  dangerBorder: '#a33a34',
+  chevron: '#4a5057',
 };
 
 let dark_ = resolveScheme(initialPref, Appearance.getColorScheme()) === 'dark';
@@ -190,7 +191,7 @@ export const radius = {
 };
 
 export const typography = themed(() => ({
-  title: { fontSize: 28, fontWeight: '700' as const, color: colors.textHeading },
+  title: { fontSize: 28, fontWeight: '700' as const, letterSpacing: -0.4, color: colors.textHeading },
   heading: { fontSize: 18, fontWeight: '600' as const, color: colors.textHeading },
   body: { fontSize: 15, color: colors.text },
   caption: { fontSize: 13, color: colors.text },

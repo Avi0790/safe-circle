@@ -234,7 +234,7 @@ const styles = themed(() => StyleSheet.create({
   bubbleTheirs: {
     backgroundColor: colors.card,
     borderBottomLeftRadius: 6,
-    shadowColor: '#1e1b4b',
+    shadowColor: '#000',
     shadowOpacity: 0.06,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
@@ -255,7 +255,7 @@ const styles = themed(() => StyleSheet.create({
     padding: 6,
     borderRadius: 28,
     backgroundColor: colors.card,
-    shadowColor: '#1e1b4b',
+    shadowColor: '#000',
     shadowOpacity: 0.1,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 4 },
